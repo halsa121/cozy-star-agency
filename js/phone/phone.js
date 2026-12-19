@@ -63,7 +63,7 @@ AG.Phone = (() => {
     const t = AG.U.ymd(st.day);
     screen.className = 'ph-content ph-home-screen';
     screen.innerHTML = `
-      <div class="ph-clock"><div class="text-[44px] font-bold leading-none">${fmtTime(st.minute)}</div>
+      <div class="ph-clock"><div class="pixel-num ph-time">${fmtTime(st.minute)}</div>
         <div class="text-[13px] font-semibold opacity-80 mt-1">${AG.U.weekday(st.day) === 'CN' ? 'Chủ nhật' : 'Thứ ' + (+AG.U.weekday(st.day).slice(1))}, ${t.d} tháng ${t.m}, ${t.y}</div></div>
       <div class="ph-widget">
         <div class="text-[11px] font-bold opacity-70">${esc(st.ceo.company)}</div>

@@ -138,7 +138,7 @@ AG.Office = (() => {
         <div class="map-grid">${Object.entries(D.ROOMS).map(([k, r]) => {
           const n = whoInRoom(k).length;
           return `<button class="map-room ${st.room === k ? 'on' : ''}" data-room="${k}">
-            <span class="text-3xl">${r.icon}</span><b>${r.name}</b>
+            <span class="map-thumb">${AG.Rooms.svg(k, 'map-img')}</span><b>${r.icon} ${r.name}</b>
             <small>${k === 'ceo' ? 'Trợ lý Mai' : n ? `${n} người` : 'Trống'}</small></button>`;
         }).join('')}</div>`,
       onMount(body, close) {

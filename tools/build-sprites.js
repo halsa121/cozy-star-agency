@@ -3,10 +3,11 @@
  * build-sprites.js — đọc các file Piskel trong art/ và sinh
  * js/core/sprites.js cho game (chạy: npm run build:sprites).
  *
- *  - art/chibi-*.piskel : các bộ phận nhân vật 32×44. Màu trong
+ *  - art/chibi-*.piskel : các bộ phận nhân vật 32×40. Màu trong
  *    Piskel là "màu mẫu"; mỗi màu ứng với một ô bảng màu (da, tóc,
  *    áo…) để game tô lại theo từng nghệ sĩ.
  *  - art/icons.piskel   : icon 16×16 thay emoji, giữ nguyên màu.
+ *  - art/rooms.piskel   : nền 6 phòng 200×140, giữ nguyên màu.
  *  Tên từng frame ghi trong phần Description của file Piskel:
  *    "frames: ten1,ten2,…"  (thứ tự = thứ tự frame).
  * ========================================================== */
@@ -22,7 +23,7 @@ const OUT = path.join(ROOT, 'js', 'core', 'sprites.js');
 const KEY = {
   o: '#5C4B51', s: '#FFE1D2', S: '#EDC6B4', b: '#F7A0B0', h: '#5A3D33', H: '#45302A', l: '#B49A8E',
   e: '#6B4A3A', E: '#3A2A22', w: '#FFFFFF', m: '#E06A80', M: '#B04860', t: '#FFD3E0', T: '#E9B7C6',
-  a: '#C9B6EC', p: '#A9D6F2', P: '#86B6D6', f: '#F2EDE4', F: '#CBC2B6', c: '#F7A8C0', C: '#D9879F',
+  a: '#C9B6EC', p: '#A9D6F2', P: '#86B6D6', f: '#F2EDE4', F: '#CBC2B6', c: '#F7A8C0', C: '#D9879F', A: '#A895D6',
 };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const KEYS = Object.entries(KEY).map(([k, h]) => [k, rgb(h)]);
@@ -92,15 +93,16 @@ function toDataURL(buf, w, h) {
 }
 
 const chibi = {};
-let icons = {};
+const images = {};
 let size = null;
 for (const f of fs.readdirSync(ART).filter((n) => n.endsWith('.piskel')).sort()) {
   const p = readPiskel(path.join(ART, f));
   const base = f.replace(/\.piskel$/, '');
   console.log(`- ${f}: ${p.frames.length} frame (${p.w}×${p.h})`);
-  if (base === 'icons') {
-    p.names.forEach((n, i) => { icons[n] = toDataURL(p.frames[i], p.w, p.h); });
-  } else if (base.startsWith('chibi-')) {
+  if (!base.startsWith('chibi-')) {
+    images[base] = {};
+    p.names.forEach((n, i) => { images[base][n] = toDataURL(p.frames[i], p.w, p.h); });
+  } else {
     size = [p.w, p.h];
     const part = base.slice(6).replace(/-([a-z])/g, (_, c) => c.toUpperCase()); // hair-front → hairFront
     chibi[part] = {};
@@ -109,7 +111,7 @@ for (const f of fs.readdirSync(ART).filter((n) => n.endsWith('.piskel')).sort())
 }
 
 const out = `/* Tự sinh bởi tools/build-sprites.js từ art/*.piskel — đừng sửa tay, hãy sửa file Piskel rồi chạy: npm run build:sprites */
-AG.SPR = ${JSON.stringify({ size, chibi, icons })};
+AG.SPR = ${JSON.stringify({ size, chibi, ...images })};
 `;
 fs.writeFileSync(OUT, out);
 console.log(`→ ${path.relative(ROOT, OUT)} (${(out.length / 1024).toFixed(1)} KB)`);

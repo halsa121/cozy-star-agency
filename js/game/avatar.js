@@ -1,5 +1,5 @@
 /* ==========================================================
- * avatar.js — nhân vật chibi pixel art (32×44), ghép từ các bộ
+ * avatar.js — nhân vật chibi pixel art (32×40), ghép từ các bộ
  * phận vẽ bằng Piskel (art/chibi-*.piskel → js/core/sprites.js).
  * Mỗi nghệ sĩ có bảng màu riêng (da, tóc, mắt, áo, quần, giày,
  * phụ kiện); nét mặt đổi theo trạng thái (vui, mệt, ốm).
@@ -20,15 +20,22 @@ AG.Avatar = (() => {
     acc: ['#F7A8C0', '#FBE08A', '#9FDCC2', '#C9B6EC', '#A9D6F2', '#F28B8B'],
   };
   const STYLE = {
-    F: { front: ['bangs', 'bangs', 'swept', 'center'], back: ['long', 'long', 'bob', 'ponytail', 'twintails', 'buns'],
-      top: ['tee', 'offshoulder', 'hoodie', 'sailor', 'shirt'], bottom: ['skirt', 'skirt', 'pants', 'shorts'],
-      acc: ['none', 'none', 'bow', 'clip', 'glasses', 'headphones', 'cap'] },
-    M: { front: ['short', 'messy', 'side', 'fluffy'], back: ['short'],
-      top: ['tee', 'tee', 'hoodie', 'shirt'], bottom: ['pants', 'pants', 'shorts'],
-      acc: ['none', 'none', 'none', 'glasses', 'headphones', 'cap'] },
+    F: { front: ['bangs', 'bangs', 'swept', 'center', 'wispy', 'hime', 'sidebang'],
+      back: ['long', 'long', 'wavy', 'bob', 'ponytail', 'sidetail', 'twintails', 'buns', 'braids'],
+      top: ['tee', 'offshoulder', 'hoodie', 'sailor', 'shirt', 'sweater', 'jacket', 'dress', 'dress', 'overalls'],
+      bottom: ['skirt', 'skirt', 'longskirt', 'pants', 'jeans', 'shorts'],
+      shoes: ['sneakers', 'sneakers', 'boots', 'sandals'],
+      eyes: ['round', 'sparkle', 'sparkle', 'gentle', 'droopy'],
+      acc: ['none', 'none', 'bow', 'clip', 'star', 'flower', 'catears', 'headband', 'glasses', 'headphones', 'cap', 'beanie'] },
+    M: { front: ['short', 'messy', 'side', 'fluffy', 'buzz', 'curtain', 'curly'], back: ['short', 'short', 'wolf'],
+      top: ['tee', 'tee', 'hoodie', 'shirt', 'sweater', 'jacket', 'vest', 'overalls'],
+      bottom: ['pants', 'pants', 'jeans', 'shorts'],
+      shoes: ['sneakers', 'sneakers', 'boots'],
+      eyes: ['round', 'gentle', 'sharp', 'sharp', 'droopy'],
+      acc: ['none', 'none', 'none', 'none', 'glasses', 'headphones', 'cap', 'beanie'] },
   };
-  const EYES = ['open', 'big', 'soft'];
-  const SMILES = ['happy', 'smile', 'open'];
+  const SMILES = ['happy', 'smile', 'open', 'cat', 'grin', 'pout'];
+  const HATS = ['cap', 'beanie', 'catears', 'headband', 'headphones'];
 
   /* ---------------- màu ---------------- */
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -41,7 +48,7 @@ AG.Avatar = (() => {
       o: OUTLINE, s: lk.skin, S: dark(lk.skin, 0.12), b: '#F7A0B0',
       h: lk.hair, H: dark(lk.hair, 0.25), l: light(lk.hair, 0.5),
       e: lk.eye, E: dark(lk.eye, 0.45), w: '#FFFFFF', m: '#E06A80', M: '#B04860',
-      t: lk.topColor, T: dark(lk.topColor, 0.12), a: lk.accent,
+      t: lk.topColor, T: dark(lk.topColor, 0.12), a: lk.accent, A: dark(lk.accent, 0.2),
       p: lk.bottomColor, P: dark(lk.bottomColor, 0.15),
       f: lk.shoes, F: dark(lk.shoes, 0.2), c: lk.accColor, C: dark(lk.accColor, 0.2),
       x: 'rgba(92,75,81,.18)',
@@ -51,30 +58,31 @@ AG.Avatar = (() => {
   /* ---------------- ngoại hình ---------------- */
   function randomLook(gender) {
     const g = gender === 'F' ? 'F' : 'M', st = STYLE[g];
-    const bottom = pick(st.bottom);
-    const front = pick(st.front);
+    const bottom = pick(st.bottom), front = pick(st.front);
     let acc = pick(st.acc);
-    if (acc === 'cap' && front === 'messy') acc = 'headphones'; // tóc dựng không đội mũ được
+    // tóc dựng / xoăn bồng không đội mũ được
+    if (HATS.includes(acc) && ['messy', 'curly'].includes(front)) acc = 'glasses';
     return {
-      v: 3, gender: g,
+      v: 4, gender: g,
       skin: pick(P.skin), hair: pick(P.hair), eye: pick(P.eye),
-      front, back: pick(st.back),
-      eyes: pick(EYES), smile: pick(SMILES),
+      front, back: pick(st.back), eyes: pick(st.eyes), smile: pick(SMILES),
       top: pick(st.top), topColor: pick(P.top), accent: pick(P.accent),
-      bottom, bottomColor: pick(bottom === 'skirt' ? P.skirt : P.pants),
-      shoes: pick(P.shoes), acc, accColor: pick(P.acc),
+      bottom, bottomColor: pick(['skirt', 'longskirt'].includes(bottom) ? P.skirt : P.pants),
+      shoeStyle: pick(st.shoes), shoes: pick(P.shoes), acc, accColor: pick(P.acc),
     };
   }
 
   /* Trợ lý Mai */
   function staffLook() {
-    return { v: 3, gender: 'F', skin: '#FFE1D2', hair: '#5A3D33', eye: '#5C4A8C', front: 'bangs', back: 'bob', eyes: 'open', smile: 'happy',
+    return { v: 4, gender: 'F', skin: '#FFE1D2', hair: '#5A3D33', eye: '#5C4A8C', front: 'bangs', back: 'bob', eyes: 'round', smile: 'happy', shoeStyle: 'sneakers',
       top: 'shirt', topColor: '#E1D6FA', accent: '#F7A8C0', bottom: 'skirt', bottomColor: '#5B6C9E', shoes: '#8C6E73', acc: 'glasses', accColor: OUTLINE };
   }
 
   /** Chuyển ngoại hình từ bản lưu cũ (SVG) sang bộ phận pixel */
+  const EYES_V3 = { open: 'round', big: 'sparkle', soft: 'gentle' };
   function normalize(lk) {
-    if (lk.v === 3) return lk;
+    if (lk.v === 4) return lk;
+    if (lk.v === 3) return { ...lk, v: 4, eyes: EYES_V3[lk.eyes] || 'round', shoeStyle: 'sneakers' };
     const g = lk.gender === 'F' ? 'F' : 'M', st = STYLE[g];
     const seed = [...JSON.stringify(lk)].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
     const at = (arr, k) => arr[(seed >>> k) % arr.length];
@@ -82,10 +90,10 @@ AG.Avatar = (() => {
     const backF = { long: 'long', bob: 'bob', ponytail: 'ponytail', buns: 'buns', twintails: 'twintails' };
     const frontM = { undercut: 'side', messy: 'messy', sidepart: 'side', fluffy: 'fluffy' };
     const out = {
-      v: 3, gender: g, skin: lk.skin || P.skin[1], hair: lk.hair || P.hair[0], eye: lk.eye || P.eye[0],
+      v: 4, gender: g, skin: lk.skin || P.skin[1], hair: lk.hair || P.hair[0], eye: lk.eye || P.eye[0],
       front: g === 'F' ? (frontF[lk.fringe] || at(st.front, 1)) : (frontM[lk.hairStyle] || at(st.front, 1)),
       back: g === 'F' ? (backF[lk.hairStyle] || 'long') : 'short',
-      eyes: at(EYES, 3), smile: at(SMILES, 5),
+      eyes: at(st.eyes, 3), smile: at(SMILES, 5), shoeStyle: 'sneakers',
       top: st.top.includes(lk.top) ? lk.top : at(st.top, 7), topColor: lk.shirt || P.top[0], accent: lk.stripe || at(P.accent, 9),
       bottom: st.bottom.includes(lk.bottom) ? lk.bottom : at(st.bottom, 11),
       shoes: lk.shoes || P.shoes[0], acc: st.acc.includes(lk.acc) ? lk.acc : 'none', accColor: lk.accColor || P.acc[0],
@@ -104,8 +112,9 @@ AG.Avatar = (() => {
     const C = AG.SPR.chibi;
     const [eyes, mouth] = (MOOD[mood] || MOOD.happy)(lk);
     return [
-      C.base.shadow, C.hairBack[lk.back], C.base.body, C.bottom[lk.bottom], C.base.shoes, C.top[lk.top],
-      C.base.head, C.eyes[eyes], C.mouth[mouth], C.hairFront[lk.front], lk.acc !== 'none' && C.acc[lk.acc],
+      C.base.shadow, C.hairBack[lk.back], C.base.body, lk.top !== 'dress' && C.bottom[lk.bottom],
+      C.shoes[lk.shoeStyle] || C.shoes.sneakers, C.top[lk.top],
+      C.base.head, C.eyes[eyes] || C.eyes.round, C.mouth[mouth] || C.mouth.happy, C.hairFront[lk.front], lk.acc !== 'none' && C.acc[lk.acc],
     ].filter(Boolean);
   }
 
