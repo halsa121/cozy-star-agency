@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#FFFDF9">
+  <meta name="description" content="Cozy Star Agency – game mô phỏng quản lý công ty giải trí phong cách pastel dễ thương.">
+  <title>Cozy Star Agency – Quản lý công ty giải trí</title>
+  <meta name="claude:search" content="A cozy pastel entertainment-agency management sim game in Vietnamese. Players found a company, pick trainees, schedule vocal, dance, acting and improv training, manage stamina and money, and debut artists with a hand-signed contract. Features chibi character sprites, an office with rooms, and an in-game smartphone with calendar, bank and roster apps. Similar to idol tycoon or talent agency simulation games.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind đã được build sẵn (npm run build:css) để chạy tĩnh trên GitHub Pages -->
+  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <!-- core -->
+  <script src="js/core/util.js"></script>
+  <script src="js/core/data.js"></script>
+  <script src="js/core/state.js"></script>
+  <!-- game logic -->
+  <script src="js/game/avatar.js"></script>
+  <script src="js/game/artist.js"></script>
+  <script src="js/game/schedule.js"></script>
+  <script src="js/game/sim.js"></script>
+  <!-- ui -->
+  <script src="js/ui/ui.js"></script>
+  <script src="js/ui/rooms.js"></script>
+  <script src="js/ui/office.js"></script>
+  <script src="js/ui/profile.js"></script>
+  <script src="js/ui/setup.js"></script>
+  <script src="js/ui/schedulePanel.js"></script>
+  <script src="js/ui/summary.js"></script>
+  <script src="js/ui/contract.js"></script>
+  <!-- phone -->
+  <script src="js/phone/phone.js"></script>
+  <script src="js/phone/calendar.js"></script>
+  <script src="js/phone/bank.js"></script>
+  <script src="js/phone/company.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
