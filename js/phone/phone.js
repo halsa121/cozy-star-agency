@@ -71,25 +71,35 @@ AG.Phone = (() => {
       </div>
       <div class="ph-apps">${D.APPS.map((ap) => `
         <button class="ph-app ${ap.locked ? 'locked' : ''}" data-app="${ap.key}">
-          <span class="ph-icon" style="${ap.bg ? `background:${ap.bg}` : ''}">${ap.icon}${ap.locked ? '<em>🔒</em>' : ''}</span>
-          <small>${esc(ap.key === 'company' ? st.ceo.company : ap.name)}</small></button>`).join('')}</div>
-      <div class="ph-dock-note">Các app có 🔒 sẽ mở ở phiên bản 2 ✨</div>`;
+          <span class="ph-icon" style="${ap.bg ? `background:${ap.bg}` : ''}">${ap.icon}${ap.locked ? '<em>🔒</em>' : ''}${badge(ap.key)}</span>
+          <small>${esc(ap.key === 'company' ? st.ceo.company : ap.name)}</small></button>`).join('')}</div>`;
     screen.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => {
       const ap = D.APPS.find((x) => x.key === b.dataset.app);
-      if (ap.locked) return AG.UI.toast(`“${ap.name}” sẽ có ở phiên bản 2, đợi chút nha ✨`);
+      if (ap.locked) return AG.UI.toast(`“${ap.name}” sẽ có ở phiên bản sau, đợi chút nha ✨`);
       openApp(ap.key);
     }));
   }
 
-  function openApp(key) {
+  /** Chấm đỏ nhắc việc trên icon app */
+  function badge(key) {
+    const st = S();
+    let n = 0;
+    if (key === 'social') n = st.artists.filter((a) => a.status === 'trainee' && !a.publicized).length ? 1 : 0;
+    if (key === 'press') n = st.press[0] && st.press[0].day === st.day ? 1 : 0;
+    return n ? '<i class="ph-badge"></i>' : '';
+  }
+
+  function openApp(key, keepScroll) {
     const app = APPS[key]; if (!app) return;
+    const prevScroll = keepScroll && screen.querySelector('#ph-app-body') ? screen.querySelector('#ph-app-body').scrollTop : 0;
     current = key;
     const title = typeof app.title === 'function' ? app.title() : app.title;
     screen.className = `ph-content ph-app-screen app-${key}`;
     screen.innerHTML = `<div class="ph-appbar"><button class="ph-back" id="ph-back">‹</button><b>${esc(title)}</b><span class="w-8"></span></div>
       <div class="ph-app-body" id="ph-app-body"></div>`;
     $('#ph-back', screen).onclick = home;
-    app.render($('#ph-app-body', screen), { rerender: () => openApp(key), close });
+    app.render($('#ph-app-body', screen), { rerender: () => { if (current === key) openApp(key, true); }, close });
+    if (prevScroll) $('#ph-app-body', screen).scrollTop = prevScroll;
   }
 
   const isOpen = () => !!wrap;

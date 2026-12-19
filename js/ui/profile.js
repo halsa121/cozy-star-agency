@@ -32,6 +32,7 @@ AG.Profile = (() => {
         ${row(term.label, term.value)}
         ${row('Ngôn ngữ', a.languages.map(esc).join(', '))}
       </div>
+      ${candidate ? '' : workHTML(a)}
       <div class="info-card">
         <div class="text-[12px] font-bold opacity-70 mb-1.5">TÀI NĂNG</div>
         <div class="flex flex-wrap gap-1.5">${talents}</div>
@@ -43,9 +44,32 @@ AG.Profile = (() => {
           <div class="mini-stat"><small>Người hâm mộ</small><b>${a.fans.toLocaleString('vi-VN')}</b></div>
         </div>
         ${D.STAT_KEYS.map((k) => AG.UI.statBar(k, a.stats[k])).join('')}
+        ${candidate ? '' : `<div class="stat-row"><span class="stat-ico">😊</span><span class="stat-name">Tâm trạng</span><div class="bar"><i style="width:${a.mood}%;background:#FFB677"></i></div><b class="stat-val">${a.mood}</b></div>`}
         ${!candidate && a.stats.stamina <= 20 && !A.isHosp(a) ? '<div class="warn-box mt-2">⚠️ Thể lực quá thấp! Dưới 5 sẽ phải nhập viện 30 ngày.</div>' : ''}
         ${!candidate && A.isHosp(a) ? `<div class="warn-box mt-2">🚑 Đang nằm viện tới ${fmtDate(a.hospitalUntil)}.</div>` : ''}
-      </div>`;
+      </div>
+      ${candidate || (a.status !== 'debuted' && !a.publicized) ? '' : `<div class="info-card"><div class="text-[12px] font-bold opacity-70 mb-1.5">FAN & FANDOM</div>
+        ${AG.Fandom.breakdownHTML(a)}<div class="mt-2">${AG.Fandom.cardHTML(a)}</div>
+        ${AG.Groups.of(a.id) && AG.Groups.of(a.id).fandom ? `<small class="block mt-1 opacity-75">Cũng thuộc fandom nhóm: 🪄 ${esc(AG.Groups.of(a.id).fandom.name)}</small>` : ''}</div>`}
+      ${!candidate && a.status === 'trainee' && !a.publicized ? '<div class="info-card text-[13px]">🔒 Chưa công khai. Đăng bài <b>Công khai thực tập sinh</b> trên app <b>Phở bò</b> để bạn ấy bắt đầu có fan.</div>' : ''}`;
+  }
+
+  /** Nhóm / Unit / vai trò / quản lý / phòng ký túc xá */
+  function workHTML(a) {
+    const row = (k, v) => `<div class="info-row"><span>${k}</span><b>${v}</b></div>`;
+    const g = AG.Groups.of(a.id);
+    const units = AG.Groups.unitsOf(a.id);
+    const mgr = AG.Staff.managerOf(a);
+    const room = AG.Dorm.roomOf(a.id);
+    const films = AG.Acting.activeFilms(a.id);
+    return `<div class="info-card">
+      ${row('Nhóm nhạc', g ? `<button class="link-btn" data-group="${g.id}">👯 ${esc(g.name)}</button>` : '<span class="opacity-60 font-normal">Solo</span>')}
+      ${g ? row('Unit', units.length ? units.map((u) => esc(u.name)).join(', ') : '<span class="opacity-60 font-normal">Không</span>') : ''}
+      ${g ? `<div class="info-row"><span>Vai trò</span><b class="flex flex-wrap gap-1 justify-end">${AG.GroupsUI.roleChips(g, a.id) || '–'}</b></div>` : ''}
+      ${row('Quản lý', mgr ? `💼 ${esc(mgr.name)}` : '<span class="opacity-60 font-normal">Chưa có</span>')}
+      ${row('Ký túc xá', room >= 0 ? `🛏️ Phòng ${room + 1}` : '<span class="opacity-60 font-normal">Chưa xếp phòng</span>')}
+      ${films.length ? row('Đang quay', films.map((f) => `“${esc(f.title)}”`).join(', ')) : ''}
+    </div>`;
   }
 
   function diaryHTML(a) {
@@ -69,7 +93,7 @@ AG.Profile = (() => {
       ${item('<div class="ceo-ava">👑</div>', `${esc(AG.S.ceoFirst())} (CEO)`, a.closeness, 'Sếp của mình')}
       ${others.map((o) => item(AG.Avatar.forArtist(o), esc(A.displayName(o)), A.getRel(a.id, o.id), o.status === 'debuted' ? 'Nghệ sĩ' : 'Thực tập sinh')).join('')}
       ${others.length ? '' : '<div class="empty">Chưa có đồng nghiệp nào khác.</div>'}
-      <p class="text-[12px] opacity-60 px-1">1 ♥ Người quen · 2–3 ♥ Hơi thân · 4–5 ♥ Thân thiết · 6 ♥ Tri kỷ / Người thương</p>
+      <p class="text-[12px] opacity-60 px-1">1 ♥ Người quen · 2–3 ♥ Hơi thân · 4–5 ♥ Thân thiết · 6 ♥ Tri kỷ (tình thân, không phải tình yêu)</p>
     </div>`;
   }
 
@@ -93,7 +117,7 @@ AG.Profile = (() => {
     const a = AG.S.artist(aid); if (!a) return;
     let tab = 'info';
     AG.UI.modal({
-      title: `${esc(A.displayName(a))} <span class="tag ${a.status === 'debuted' ? 'tag-pink' : 'tag-mint'} align-middle">${a.status === 'debuted' ? 'Nghệ sĩ' : 'Thực tập sinh'}</span>`,
+      title: `${esc(A.displayName(a))} ${AG.Office.statusTag(a).replace('class="tag', 'class="align-middle tag')}`,
       cls: 'profile-panel',
       html: `<div id="p-head"></div>
         <div class="tabs"><button data-tab="info" class="on">Thông tin</button><button data-tab="diary">Nhật ký</button><button data-tab="rel">Quan hệ</button></div>
@@ -103,6 +127,8 @@ AG.Profile = (() => {
           $('#p-head', body).innerHTML = headerHTML(a, false);
           const pb = $('#p-body', body);
           pb.innerHTML = tab === 'info' ? infoHTML(a) : tab === 'diary' ? diaryHTML(a) : relHTML(a);
+          AG.Fandom.bind(pb, a, draw);
+          pb.querySelectorAll('[data-group]').forEach((b) => (b.onclick = () => AG.GroupsUI.open(b.dataset.group)));
           body.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
           const talk = $('#btn-talk', body);
           if (talk) {
@@ -152,12 +178,12 @@ AG.Profile = (() => {
   }
 
   /** Hồ sơ ứng viên ở màn chọn đội hình ban đầu */
-  function openCandidate(a, { selected, onToggle, canSelect }) {
+  function openCandidate(a, { selected, onToggle, canSelect, okText = '💖 Chọn bạn này', fullText = 'Đã đủ 2 người' }) {
     AG.UI.modal({
       title: `Hồ sơ ứng viên`,
       cls: 'profile-panel',
       html: `${headerHTML(a, true)}<div class="mt-3">${infoHTML(a, { candidate: true })}</div>
-        <div class="sticky-actions"><button class="btn ${selected ? 'btn-ghost' : 'btn-peach'} w-full" id="c-toggle">${selected ? 'Bỏ chọn' : canSelect ? '💖 Chọn bạn này' : 'Đã đủ 2 người'}</button></div>`,
+        <div class="sticky-actions"><button class="btn ${selected ? 'btn-ghost' : 'btn-peach'} w-full" id="c-toggle">${selected ? 'Bỏ chọn' : canSelect ? okText : fullText}</button></div>`,
       onMount(body, close) {
         const b = $('#c-toggle', body);
         if (!selected && !canSelect) b.disabled = true;

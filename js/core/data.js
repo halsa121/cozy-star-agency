@@ -71,6 +71,13 @@ AG.D = {
     j_extra: { name: 'Đóng vai phụ', short: 'Vai phụ', icon: '🎬', type: 'job', stat: 'acting', base: 550000, cost: 7, color: '#FFD59E' },
     j_mc: { name: 'Dẫn MC sự kiện', short: 'MC', icon: '🎙️', type: 'job', stat: 'improv', base: 550000, cost: 7, color: '#FFD59E' },
     j_model: { name: 'Chụp ảnh mẫu', short: 'Ảnh mẫu', icon: '📸', type: 'job', stat: 'visuals', base: 650000, cost: 6, color: '#FFD59E' },
+    /* V2 – lịch trình đặc biệt (không xếp tay; đi kèm dữ liệu sc.gig) */
+    gig: { name: 'Lịch trình đối tác', short: 'Đối tác', icon: '📋', type: 'gig', room: 'out', cost: 6, color: '#FFD59E' },
+    record: { name: 'Thu âm & quay MV', short: 'Thu âm', icon: '🎧', type: 'gig', room: 'vocal', cost: 5, stat: 'vocals', color: '#FFC9D9' },
+    show: { name: 'Biểu diễn', short: 'Biểu diễn', icon: '🎤', type: 'gig', room: 'out', cost: 10, stat: 'dance', color: '#F7C6D6' },
+    audition: { name: 'Thử vai', short: 'Thử vai', icon: '🎬', type: 'gig', room: 'acting', cost: 5, stat: 'acting', color: '#D9CCF6' },
+    film: { name: 'Quay phim', short: 'Quay phim', icon: '🎬', type: 'film', room: 'out', cost: 6, stat: 'acting', color: '#D9CCF6' },
+    cinetour: { name: 'Cine Tour', short: 'Cine Tour', icon: '🎫', type: 'film', room: 'out', cost: 5, stat: 'improv', color: '#FCEBA6' },
   },
   ACT_GROUPS: [
     { title: 'Luyện tập', keys: ['vocal', 'dance', 'acting', 'improv'] },
@@ -89,8 +96,13 @@ AG.D = {
     lounge: { name: 'Phòng nghỉ', icon: '🛋️' },
   },
 
+  /* 5 cấp trụ sở: thuê (trả tiền thuê hằng tháng) hoặc mua đứt (hết tiền thuê) */
   OFFICE_LEVELS: [
-    { level: 1, name: 'Tầng hầm chật chội', rent: 8000000, cap: 2 },
+    { level: 1, name: 'Tầng hầm chật chội', rent: 8000000, cap: 2, buy: 0, buyName: '' },
+    { level: 2, name: 'Văn phòng nhỏ phố Huế', rent: 25000000, cap: 5, buy: 3500000000, buyName: 'Nhà phố 4 tầng phố Huế' },
+    { level: 3, name: 'Tòa nhà 3 tầng Cầu Giấy', rent: 60000000, cap: 8, buy: 9000000000, buyName: 'Tòa nhà 3 tầng Cầu Giấy (sổ hồng)' },
+    { level: 4, name: 'Tòa nhà riêng Thảo Điền', rent: 120000000, cap: 11, buy: 22000000000, buyName: 'Tòa nhà 7 tầng Thảo Điền' },
+    { level: 5, name: 'Cozy Tower', rent: 250000000, cap: 15, buy: 50000000000, buyName: 'Cozy Tower – trụ sở 20 tầng' },
   ],
 
   ECON: {
@@ -109,19 +121,19 @@ AG.D = {
   DAY_START: 7 * 60,
   DAY_END: 22 * 60,
 
-  /* App điện thoại (V1 mở 3 app) */
+  /* App điện thoại */
   APPS: [
     { key: 'calendar', name: 'Lịch', icon: '📅', bg: '#FFC9D9' },
     { key: 'bank', name: 'Ngân hàng', icon: '🏦', bg: '#BDEBD5' },
     { key: 'company', name: '', icon: '⭐', bg: '#FCEBA6' },
-    { key: 'recruit', name: 'Tuyển dụng', icon: '🧑‍🤝‍🧑', locked: true },
-    { key: 'upgrade', name: 'Nâng cấp', icon: '🏢', locked: true },
-    { key: 'groups', name: 'Nhóm nhạc', icon: '👯', locked: true },
-    { key: 'studio', name: 'Studio', icon: '🎧', locked: true },
-    { key: 'social', name: 'Mạng XH', icon: '💖', locked: true },
-    { key: 'news', name: 'Tin tức', icon: '📰', locked: true },
-    { key: 'shop', name: 'Cửa hàng', icon: '🛍️', locked: true },
-    { key: 'msg', name: 'Tin nhắn', icon: '💌', locked: true },
-    { key: 'settings', name: 'Cài đặt', icon: '⚙️' },
+    { key: 'social', name: 'Phở bò', icon: '🍜', bg: '#FFE0C7' },
+    { key: 'press', name: 'Báo chí', icon: '📰', bg: '#E9E4DA' },
+    { key: 'recruit', name: 'Tuyển dụng', icon: '🪪', bg: '#D2ECFA' },
+    { key: 'estate', name: 'Bất động sản', icon: '🔑', bg: '#FDF0B0' },
+    { key: 'dorm', name: 'Ký túc xá', icon: '🛏️', bg: '#E1D6FA' },
+    { key: 'groups', name: 'Nhóm nhạc', icon: '👯', bg: '#FFD3E0' },
+    { key: 'studio', name: 'Âm nhạc', icon: '🎧', bg: '#C7EEDD' },
+    { key: 'casting', name: 'Diễn xuất', icon: '🎬', bg: '#D9CCF6' },
+    { key: 'settings', name: 'Cài đặt', icon: '⚙️', bg: '#F2EDE4' },
   ],
 };

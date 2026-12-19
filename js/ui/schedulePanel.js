@@ -115,7 +115,7 @@ AG.SchedulePanel = (() => {
           const errs = [];
           let okCount = 0;
           arts.forEach((a) => {
-            const err = AG.Sched.validate(a, act, start);
+            const err = AG.Sched.validateRange(a, act, start, endDay());
             if (err) { errs.push(err); return; }
             AG.Sched.add(a.id, act, start, endDay());
             okCount++;

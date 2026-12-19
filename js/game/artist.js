@@ -46,7 +46,7 @@ AG.Artist = (() => {
       id: uid(), realName: n.name, stageName: '', gender,
       dob: { d: bd, m: bm, y: by }, nationality: n.nat, flag: n.flag, hometown: n.town,
       height, weight, traits: pickN(D.TRAITS, rand(1, 2)), likes, dislikes, mbti: pick(D.MBTI),
-      talents, languages: langs, rep: rand(3, 15), fans: 0, stats, titles: [], look,
+      talents, languages: langs, rep: rand(3, 15), fans: 0, fanH: 0, anti: 0, loyalty: 30, fandom: null, publicized: false, mood: 70, stats, titles: [], look,
       status: 'trainee', joinDay: 0, debutDay: null, contract: null,
       closeness: rand(0, 8), diary: [], hospitalUntil: null, diet: null, bmiCooldown: 0,
       talkedDay: -1, warnDay: -1, dayLog: null,
@@ -75,7 +75,8 @@ AG.Artist = (() => {
   }
   const bmi = (a) => a.weight / ((a.height / 100) ** 2); // chỉ dùng ngầm, không hiển thị
   const hearts = (v) => clamp(1 + Math.floor(v / 20), 1, 6);
-  const heartLabel = (h) => (h >= 6 ? 'Tri kỷ / Người thương' : h >= 4 ? 'Thân thiết' : h >= 2 ? 'Hơi thân' : 'Người quen');
+  /* Chỉ là tình thân / tình bạn – NPC không thể yêu người chơi */
+  const heartLabel = (h) => (h >= 6 ? 'Tri kỷ' : h >= 4 ? 'Thân thiết' : h >= 2 ? 'Hơi thân' : 'Người quen');
   const hasTalentFor = (a, stat) => a.talents.some((t) => D.TALENTS[t].stats.includes(stat));
   const isHosp = (a) => a.hospitalUntil != null;
 
@@ -108,7 +109,7 @@ AG.Artist = (() => {
     if (a.status === 'trainee') pool.push(`${F} ơi, chừng nào em được ra mắt vậy? Em hồi hộp quá!`, `Em sẽ tập thật chăm để không phụ lòng ${F}!`);
     else pool.push(`Hôm qua có fan nhắn tin cho em dễ thương cực ${F} ơi!`, `Lên sân khấu vui ghê, cảm ơn ${F} đã tin em nha.`);
     if (h >= 4) pool.push(`Có ${F} ở đây là em yên tâm lắm.`, `${F} ăn trưa chưa? Em để dành bánh cho ${F} nè!`);
-    if (h >= 6) pool.push(`Với em, ${F} là người quan trọng nhất đó... biết chưa? 💗`);
+    if (h >= 6) pool.push(`${F} như người nhà của em vậy đó, em biết ơn ${F} nhiều lắm!`, `Có ${F} làm sếp là may mắn lớn nhất của em đó.`);
     return pick(pool);
   }
 

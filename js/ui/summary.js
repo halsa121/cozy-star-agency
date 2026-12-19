@@ -15,7 +15,8 @@ AG.Summary = (() => {
     const lines = (arr, sign) => arr.length ? arr.map(([k, v]) => `<div class="ledger-row"><span>${esc(k)}</span><b class="${sign > 0 ? 'pos' : 'neg'}">${sign > 0 ? '+' : '-'}${money(v)}</b></div>`).join('') : '<div class="ledger-row opacity-50"><span>Không có</span></div>';
     const roster = sm.roster.map((r) => {
       const a = AG.S.artist(r.id); if (!a) return '';
-      const actName = r.act === 'hospital' ? '🚑 Nằm viện' : `${D.ACTIVITIES[r.act].icon} ${D.ACTIVITIES[r.act].short}`;
+      const lb = r.label || (r.act === 'hospital' ? { icon: '🚑', short: 'Nằm viện' } : D.ACTIVITIES[r.act] || D.ACTIVITIES.idle);
+      const actName = `${lb.icon} ${esc(lb.short)}`;
       const gains = Object.entries(r.gains || {}).filter(([, v]) => v).map(([k, v]) => `${D.STAT_ICONS[k]}+${v}`).join(' ');
       return `<div class="rel-item">
         <div class="ava ava-xs">${AG.Avatar.forArtist(a)}</div>
@@ -51,6 +52,9 @@ AG.Summary = (() => {
   }
 
   /* ---------------- sự kiện ---------------- */
+  const HANDLERS = {};
+  /** Đăng ký xử lý một loại sự kiện: fn(ev, next, artist) */
+  const on = (type, fn) => { HANDLERS[type] = fn; };
   function processEvents(done) {
     const st = S();
     const ev = st.events.shift();
@@ -58,6 +62,7 @@ AG.Summary = (() => {
     st.speed = 0; AG.bus.emit('speed');
     const a = AG.S.artist(ev.aid);
     const next = () => { AG.S.save(); AG.bus.emit('changed'); processEvents(done); };
+    if (HANDLERS[ev.type]) return HANDLERS[ev.type](ev, next, a);
     if (!a) return next();
     const F = AG.S.ceoFirst();
     const ava = `<div class="ava ava-lg mx-auto">${AG.Avatar.forArtist(a)}</div>`;
@@ -71,7 +76,7 @@ AG.Summary = (() => {
       case 'bmi': return bmiEvent(a, next);
       case 'hospital': return simple('🚑 Nhập viện', `${F} ơi... em xin lỗi, em cố quá sức nên ngất mất rồi. Bác sĩ bảo em phải nằm viện ${D.ECON.hospitalDays} ngày. Viện phí ${money(D.ECON.hospitalFee)}...`);
       case 'discharge': return simple('🌷 Xuất viện', `Em về rồi nè ${F}! Lần này em sẽ biết lượng sức mình hơn, hứa đó!`, 'Mừng em trở lại');
-      case 'birthday': return simple('🎂 Sinh nhật', `Hôm nay sinh nhật em đó ${F}! Cảm ơn ${F} và mọi người đã tổ chức tiệc cho em nha 🥳`, 'Chúc mừng sinh nhật!');
+      case 'birthday': return simple('🎂 Sinh nhật', `Hôm nay sinh nhật em đó ${F}! Cảm ơn ${F} và mọi người đã tổ chức tiệc cho em nha 🥳${ev.billboard ? '<br><br>✨ Fandom còn thuê cả bảng quảng cáo ở ngã tư trung tâm mừng sinh nhật em nữa!' : ''}`, 'Chúc mừng sinh nhật!');
       case 'title': return simple('🏆 Danh hiệu mới', `${F} ơi!!! Em đạt được danh hiệu “${esc(ev.title)}” rồi nè! Không uổng công ngày nào cũng tập!`, 'Quá đỉnh!');
       case 'contractEnd': return contractEnd(a, next);
       default: return next();
@@ -119,8 +124,7 @@ AG.Summary = (() => {
           const ok = await AG.UI.confirm({ title: 'Chia tay?', text: `${esc(A.displayName(a))} sẽ rời công ty vĩnh viễn.`, ok: 'Chia tay', danger: true });
           if (!ok) return;
           const st = S();
-          st.artists = st.artists.filter((x) => x.id !== a.id);
-          st.schedules = st.schedules.filter((x) => x.aid !== a.id);
+          AG.Staff.leave(a);
           AG.UI.toast(`${esc(A.displayName(a))} đã rời công ty. Chúc bạn ấy may mắn 🍀`);
           close(); next();
         };
@@ -129,5 +133,5 @@ AG.Summary = (() => {
   }
 
   AG.bus.on('dayEnd', open);
-  return { open, processEvents };
+  return { open, processEvents, on };
 })();

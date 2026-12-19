@@ -1,7 +1,42 @@
-# ⭐ Cozy Star Agency — Phiên bản 1 (MVP)
+# ⭐ Cozy Star Agency — Phiên bản 2
 
 Game mô phỏng quản lý công ty giải trí phong cách **pastel dễ thương**, chạy hoàn toàn tĩnh
 (HTML + Tailwind CSS + Vanilla JS), tự động lưu tiến trình bằng **LocalStorage**.
+
+## Có gì mới ở Phiên bản 2
+Save cũ (khóa `cozyAgency.save.v1`) vẫn dùng được: lúc tải game, `AG.S.upgrade()` tự bổ sung dữ liệu mới.
+- **Ra phố**: nút Di chuyển có thêm tab *Ra ngoài phố* với 3 khu (Báo chí & Tạp chí, Thời trang, Hàng tiêu dùng) và 12 đối tác.
+  - Mỗi việc yêu cầu danh tiếng, số fan và kỹ năng. Có hai loại việc:
+    - **Việc đàm phán**: thử ở 3 mức giá; thất bại thì phải chờ 3 ngày.
+    - **Việc được mời**: Anh Khải (Trưởng phòng quản lý nghệ sĩ) báo kèm Nhận/Từ chối.
+- **Fan**:
+  - Có fan thường, fan cứng và antifan; fan tăng chậm.
+  - Đủ 5.000 fan thì lập fandom: đặt tên, chọn màu và lightstick, mở khóa tiền merch.
+  - Độ trung thành của fandom ảnh hưởng doanh số, vé và tương tác.
+  - Fandom tự làm dự án: xe cà phê và billboard sinh nhật.
+- **Ứng dụng mới**:
+  - **Phở bò**: mạng xã hội. Thực tập sinh phải được công khai ở đây mới có fan.
+  - **Báo sáng**: tự bật lúc 07:00.
+  - **Tuyển dụng** (Chị Hằng), có 3 tab:
+    - Thực tập sinh.
+    - Nhân viên: HLV và quản lý. Quản lý mở từ cấp 3 và phụ trách tối đa 2 nghệ sĩ hoặc 1 nhóm.
+    - Nghệ sĩ tự do.
+  - **Bất động sản**: 5 cấp trụ sở (2/5/8/11/15 người), thuê hoặc mua đứt.
+  - **Ký túc xá**: xếp phòng; ký túc xá tốt hơn thì hồi thể lực nhiều hơn.
+- **Nhóm nhạc**:
+  - Nhóm nam hoặc nữ, 2–24 thành viên, có vai trò và có nút giải tán.
+  - Nhóm từ 5 người được lập unit (tối đa nửa nhóm).
+- **Âm nhạc**:
+  - Phát hành EP, Mini, Full Album, Collab, Feat hoặc OST (OST chọn được từng thành viên).
+  - Chọn số bài chủ đề và số MV.
+  - Thuê nhạc sĩ, hòa âm, đạo diễn MV, hoặc để nghệ sĩ tự sáng tác.
+  - Biểu diễn: lounge, sự kiện, lễ hội, fanmeeting, fancon, concert.
+- **Diễn xuất**:
+  - Có vai dành cho diễn viên nhí (<18 tuổi) và người lớn.
+  - Loại tác phẩm: cameo, phim truyền hình (12 tập = 1 tháng), phim điện ảnh (3 tháng – 3 năm, kèm Cine Tour).
+  - Thử vai mất 1 ngày; nhận vai thì được từ chối.
+  - Nhận nhiều phim cùng lúc sẽ bị mất danh tiếng và tăng antifan.
+- **NPC không thể yêu người chơi**: mức thân thiết cao nhất là *Tri kỷ*, tức tình thân chứ không phải tình yêu.
 
 ## Chạy thử
 ```bash
@@ -23,10 +58,13 @@ npm install && npm run build:css
 index.html            khung trang + thứ tự nạp script
 css/style.css         toàn bộ style pastel (nút 3D, thẻ, điện thoại…)
 css/tailwind.css      tiện ích Tailwind đã build (từ src/input.css)
-js/core/              util (ngày giờ, tiền), data (dữ liệu tĩnh), state (lưu/tải)
-js/game/              avatar (nhân vật chibi SVG), artist, schedule, sim (vòng lặp thời gian)
-js/ui/                office (màn chính), rooms, profile, setup, schedulePanel, summary, contract
-js/phone/             phone (khung điện thoại), calendar, bank, company (+ cài đặt)
+js/core/              util (ngày giờ, tiền), data + data-v2 (dữ liệu tĩnh), state (lưu/tải + nâng cấp save)
+js/game/              avatar, artist, schedule, sim (vòng lặp thời gian), fans, news (báo + Phở bò),
+                      groups, staff (nhân sự + ký túc xá), jobs (đối tác), music, acting
+js/ui/                office (màn chính), rooms, profile, setup, schedulePanel, summary, contract,
+                      npc (popup NPC), fandom, outside (bản đồ phố + đàm phán)
+js/phone/             phone, calendar, bank, company, pho (Phở bò), press, recruit, estate (+ ký túc xá),
+                      groups, studio (âm nhạc), casting (diễn xuất)
 ```
 Mọi module dùng chung namespace `window.AG`, giao tiếp qua `AG.bus` (tick, session, dayEnd, dayStart, changed).
 

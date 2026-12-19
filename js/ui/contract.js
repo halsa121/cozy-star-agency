@@ -49,7 +49,7 @@ AG.Contract = (() => {
 
   function open(a, opts = {}) {
     const st = S();
-    const renew = !!opts.renew;
+    const renew = !!opts.renew || !!opts.sign; // ký mới nghệ sĩ tự do: không tốn showcase
     const minor = A.age(a) < 18;
     let years = 2, salary = 5000000, share = 70;
     const no = String(st.artists.indexOf(a) + 1).padStart(3, '0');
@@ -58,7 +58,7 @@ AG.Contract = (() => {
     const sel = (id, arr, cur, fmt) => `<select class="c-select" id="${id}">${arr.map((v) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${fmt(v)}</option>`).join('')}</select>`;
 
     AG.UI.modal({
-      title: renew ? '📄 Gia hạn hợp đồng' : '📄 Hợp đồng ra mắt',
+      title: opts.sign ? '📄 Hợp đồng ký mới' : renew ? '📄 Gia hạn hợp đồng' : '📄 Hợp đồng ra mắt',
       variant: 'full',
       closable: true,
       onClose: () => { if (!done && opts.onCancel) opts.onCancel(); },
@@ -94,7 +94,7 @@ AG.Contract = (() => {
         </div>
       </div>
       <div class="sticky-actions">
-        ${renew ? '' : `<div class="text-[12px] text-center opacity-75 mb-1.5">Chi phí showcase ra mắt: <b>${money(D.ECON.debutFee)}</b></div>`}
+        ${opts.sign ? `<div class="text-[12px] text-center opacity-75 mb-1.5">Phí ký hợp đồng: <b>${money(a.signFee || 0)}</b></div>` : renew ? '' : `<div class="text-[12px] text-center opacity-75 mb-1.5">Chi phí showcase ra mắt: <b>${money(D.ECON.debutFee)}</b></div>`}
         <button class="btn btn-peach btn-xl w-full" id="c-ok" disabled>✍️ Ký hợp đồng${renew ? '' : ' & Ra mắt'}</button>
       </div>`,
       onMount(body, close) {
@@ -113,7 +113,13 @@ AG.Contract = (() => {
           if (!renew && st.money < D.ECON.debutFee) return AG.UI.toast('Không đủ tiền tổ chức showcase ra mắt 😢', 'error');
           a.stageName = $('#c-stage', body).value.trim();
           a.contract = { start: st.day, end: st.day + years * 365, years, salary, share, signature: pad.toDataURL() };
-          if (renew) {
+          if (opts.sign) {
+            if (st.money < (a.signFee || 0)) return AG.UI.toast('Không đủ tiền phí ký hợp đồng 😢', 'error');
+            if (a.signFee) AG.S.spend(`Phí ký hợp đồng ${A.displayName(a)}`, a.signFee);
+            AG.Staff.join(a, `📄 Ký hợp đồng độc quyền ${years} năm với ${st.ceo.company}! Bắt đầu chặng đường mới.`);
+            AG.News.add({ tag: 'Chuyển nhà', hot: 45 + Math.min(30, a.rep / 2), title: `${A.displayName(a)} chính thức gia nhập ${st.ceo.company}`, body: a.from || '' });
+            A.addCloseness(a, 3);
+          } else if (renew) {
             A.diary(a, `📄 Gia hạn hợp đồng thêm ${years} năm. Mừng quá!`);
             A.addCloseness(a, 4);
           } else {
@@ -124,7 +130,11 @@ AG.Contract = (() => {
             a.fans += fans;
             a.rep = Math.min(100, a.rep + 8);
             A.addCloseness(a, 6);
+            a.publicized = true;
+            AG.Fan.add(a, 0, 0);
+            a.fanH = Math.min(a.fans, a.fanH + Math.round(fans * 0.1));
             A.diary(a, `🎉 Chính thức ra mắt với nghệ danh “${A.displayName(a)}”! Có ngay ${fans} người hâm mộ đầu tiên.`);
+            AG.News.add({ tag: 'Ra mắt', hot: 62, title: `${A.displayName(a)} chính thức ra mắt dưới trướng ${st.ceo.company}`, body: `Showcase ra mắt thu hút ${fans} người hâm mộ đầu tiên.` });
           }
           done = true;
           AG.S.save(); AG.bus.emit('changed');
@@ -137,7 +147,7 @@ AG.Contract = (() => {
 
   function celebrate(a, renew, onDone) {
     AG.UI.modal({
-      title: renew ? '🤝 Gia hạn thành công' : '🎉 Ra mắt thành công!',
+      title: renew ? '🤝 Ký hợp đồng thành công' : '🎉 Ra mắt thành công!',
       closable: false, cls: 'max-w-[360px] celebrate',
       html: `<div class="confetti">🎊✨🎉💖⭐🎊</div><div class="ava ava-lg mx-auto">${AG.Avatar.forArtist(a)}</div>
         <div class="speech mt-2">${renew ? `Cảm ơn ${AG.S.ceoFirst()} đã tiếp tục tin tưởng em! Mình cùng cố gắng thêm nha!` : `${AG.S.ceoFirst()} ơi, em ra mắt rồi!!! Từ giờ hãy gọi em là “${esc(A.displayName(a))}” nha! 💖`}</div>

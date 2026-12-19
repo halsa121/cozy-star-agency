@@ -2,7 +2,7 @@
   "name": "cozy-star-agency",
   "version": "1.0.0",
   "private": true,
-  "description": "Game mô phỏng quản lý công ty giải trí – phiên bản 1 (MVP)",
+  "description": "Game mô phỏng quản lý công ty giải trí – phiên bản 2",
   "scripts": {
     "build:css": "tailwindcss -i ./src/input.css -o ./css/tailwind.css --minify",
     "watch:css": "tailwindcss -i ./src/input.css -o ./css/tailwind.css --watch",

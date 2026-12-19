@@ -13,6 +13,9 @@ AG.Icon = (() => {
     '🗺': 'map', '📍': 'pin', '🎂': 'cake', '🥗': 'salad', '🍜': 'bowl', '⚖': 'scale', '👥': 'people', '🧑': 'person', '💾': 'disk', '💸': 'money', '💰': 'coin', '🏧': 'bank', '🏦': 'bank', '🐷': 'piggy', '📸': 'camera',
     '⏭': 'ffwd', '🎲': 'dice', '🏋': 'dumbbell', '💪': 'dumbbell', '🎶': 'notes', '🎼': 'notes', '🎵': 'notes', '🎹': 'piano', '🗑': 'trash', '🏚': 'house', '🏠': 'house', '🏢': 'building', '🔄': 'refresh',
     '🧴': 'lotion', '🦷': 'tooth', '💉': 'syringe', '🏥': 'hospital', '🎬': 'clapper', '💼': 'briefcase', '🛋': 'sofa', '🎧': 'headphones', '📰': 'news', '🛍': 'bag', '⚙': 'gear', '⏳': 'hourglass', '🎁': 'gift',
+    '🔥': 'fire', '🪄': 'lightstick', '📢': 'megaphone', '📣': 'megaphone', '👗': 'shirt', '👕': 'shirt', '🛏': 'bed', '🔑': 'key', '🎫': 'ticket', '🎟': 'ticket',
+    '📈': 'chart', '😠': 'angry', '😡': 'angry', '🚪': 'door', '🪪': 'idcard', '💿': 'disc', '📀': 'disc', '🚚': 'car', '🚗': 'car', '🎸': 'notes', '🎪': 'party',
+    '🧋': 'coffee', '👜': 'bag', '🌿': 'leaf', '📺': 'clapper', '🙄': 'face-sad', '😭': 'face-sad', '💡': 'sparkle', '📝': 'doc', '🔁': 'refresh', '🎨': 'sparkle', '👀': 'person', '😥': 'face-sad', '📨': 'letter', '🏙': 'building', '🧑‍🤝‍🧑': 'people',
     '🇻🇳': 'flag-vn', '🇰🇷': 'flag-kr', '🇯🇵': 'flag-jp', '🇹🇭': 'flag-th', '🇺🇸': 'flag-us',
   };
 

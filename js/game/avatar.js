@@ -78,6 +78,15 @@ AG.Avatar = (() => {
       top: 'shirt', topColor: '#E1D6FA', accent: '#F7A8C0', bottom: 'skirt', bottomColor: '#5B6C9E', shoes: '#8C6E73', acc: 'glasses', accColor: OUTLINE };
   }
 
+  /* NPC cố định: Trưởng phòng quản lý nghệ sĩ & Trưởng phòng Nhân sự */
+  const NPC = {
+    head: { v: 4, gender: 'M', skin: '#F8D3BC', hair: '#3A2C33', eye: '#3E7A6A', front: 'side', back: 'short', eyes: 'gentle', smile: 'smile', shoeStyle: 'boots',
+      top: 'jacket', topColor: '#5B6C9E', accent: '#FFFFFF', bottom: 'pants', bottomColor: '#6E6A80', shoes: '#8C6E73', acc: 'glasses', accColor: OUTLINE },
+    hr: { v: 4, gender: 'F', skin: '#FFE1D2', hair: '#7A4E36', eye: '#8A5A2B', front: 'swept', back: 'buns', eyes: 'gentle', smile: 'happy', shoeStyle: 'sneakers',
+      top: 'sweater', topColor: '#C7EEDD', accent: '#9FDCC2', bottom: 'longskirt', bottomColor: '#F2B8A0', shoes: '#FFFFFF', acc: 'clip', accColor: '#FBE08A' },
+  };
+  const npcLook = (k) => (k === 'mai' ? staffLook() : NPC[k]);
+
   /** Chuyển ngoại hình từ bản lưu cũ (SVG) sang bộ phận pixel */
   const EYES_V3 = { open: 'round', big: 'sparkle', soft: 'gentle' };
   function normalize(lk) {
@@ -158,5 +167,5 @@ AG.Avatar = (() => {
   }
   const forArtist = (a) => svg(a.look, moodOf(a));
 
-  return { randomLook, staffLook, normalize, svg, dataURL, forArtist, moodOf };
+  return { randomLook, staffLook, npcLook, normalize, svg, dataURL, forArtist, moodOf };
 })();

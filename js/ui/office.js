@@ -21,6 +21,7 @@ AG.Office = (() => {
               <div class="text-[11px] opacity-70 leading-tight">Cấp ${st.office.level} · ${esc(st.office.name)}</div>
             </div>
           </div>
+          <button class="icon-btn press-btn" id="btn-press" title="Báo sáng nay">📰</button>
           <div class="money-pill" id="hud-money"></div>
         </div>
         <div class="flex items-center justify-between mt-2 gap-2">
@@ -34,6 +35,7 @@ AG.Office = (() => {
       </header>
 
       <section class="scene card" id="scene"></section>
+      <section id="district-panel"></section>
 
       <section class="mt-3">
         <div class="flex items-center justify-between px-1 mb-1.5">
@@ -58,6 +60,7 @@ AG.Office = (() => {
     };
     $('#btn-schedule').onclick = () => AG.SchedulePanel.open();
     $('#btn-phone').onclick = () => AG.Phone.open();
+    $('#btn-press').onclick = () => AG.Press.open();
 
     updateHud(); renderScene(); renderToday();
   }
@@ -77,6 +80,7 @@ AG.Office = (() => {
   /* -------- cảnh phòng -------- */
   function whoInRoom(room) {
     if (room === 'ceo') return [];
+    if (AG.Outside.isDistrict(room)) return AG.Outside.whoIn(room);
     return S().artists.filter((a) => {
       const act = AG.Sched.activityOf(a);
       if (act === 'hospital') return false;
@@ -105,9 +109,10 @@ AG.Office = (() => {
     let sprites = people.map((a, i) => {
       const [x, b] = slots[i % slots.length];
       const act = D.ACTIVITIES[AG.Sched.activityOf(a)];
+      const lb = AG.Sched.label(a);
       return `<button class="sprite" style="left:${x}%;bottom:${4 + b}%" data-aid="${a.id}">
-        <span class="sprite-bubble">${act.icon}</span>
-        <div class="sprite-ava ${act.type === 'train' ? 'bounce' : 'sway'}">${AG.Avatar.forArtist(a)}</div>
+        <span class="sprite-bubble">${lb.icon}</span>
+        <div class="sprite-ava ${act.type === 'train' || act.type === 'gig' ? 'bounce' : 'sway'}">${AG.Avatar.forArtist(a)}</div>
         <span class="name-tag">${esc(A.displayName(a))}</span>
       </button>`;
     }).join('');
@@ -117,34 +122,20 @@ AG.Office = (() => {
         <span class="name-tag">Trợ lý Mai</span></div>
         <div class="npc-bubble">${esc(maiTip())}</div>`;
     } else if (!people.length) {
-      sprites = `<div class="empty-room">Phòng đang trống… 🍃</div>`;
+      sprites = `<div class="empty-room">${AG.Outside.isDistrict(room) ? 'Hôm nay chưa có nghệ sĩ nào làm việc ở đây' : 'Phòng đang trống…'} 🍃</div>`;
     }
+    const R = D.ROOMS[room] || D.DISTRICTS[room];
     scene.innerHTML = `
       <div class="scene-bg">${AG.Rooms.svg(room)}</div>
       <div class="scene-tint" id="scene-tint"></div>
       ${sprites}
-      <div class="room-label">${D.ROOMS[room].icon} ${D.ROOMS[room].name}</div>
+      <div class="room-label">${R.icon} ${R.name}</div>
       <button class="btn btn-sm btn-lav map-btn" id="btn-map">🗺️ Di chuyển</button>`;
     scene.querySelector('#scene-tint').style.background = AG.Rooms.tint(st.minute);
-    scene.querySelector('#btn-map').onclick = openMap;
+    scene.querySelector('#btn-map').onclick = () => AG.Outside.openMap(refresh);
+    const dp = $('#district-panel');
+    if (dp) { dp.innerHTML = AG.Outside.isDistrict(room) ? AG.Outside.panelHTML(room) : ''; AG.Outside.bindPanel(dp); }
     scene.querySelectorAll('[data-aid]').forEach((b) => (b.onclick = () => AG.Profile.open(b.dataset.aid)));
-  }
-
-  function openMap() {
-    const st = S();
-    AG.UI.modal({
-      title: '🗺️ Sơ đồ công ty',
-      html: `<p class="text-[13px] opacity-70 mb-3">Tầng hầm nhỏ xíu nhưng đủ góc cho mọi người tập luyện!</p>
-        <div class="map-grid">${Object.entries(D.ROOMS).map(([k, r]) => {
-          const n = whoInRoom(k).length;
-          return `<button class="map-room ${st.room === k ? 'on' : ''}" data-room="${k}">
-            <span class="map-thumb">${AG.Rooms.svg(k, 'map-img')}</span><b>${r.icon} ${r.name}</b>
-            <small>${k === 'ceo' ? 'Trợ lý Mai' : n ? `${n} người` : 'Trống'}</small></button>`;
-        }).join('')}</div>`,
-      onMount(body, close) {
-        body.querySelectorAll('[data-room]').forEach((b) => (b.onclick = () => { st.room = b.dataset.room; close(); renderScene(); AG.S.save(); }));
-      },
-    });
   }
 
   /* -------- danh sách hôm nay -------- */
@@ -155,13 +146,16 @@ AG.Office = (() => {
     list.innerHTML = st.artists.map((a) => {
       const actKey = AG.Sched.activityOf(a);
       const sc = AG.Sched.current(a.id);
-      const label = actKey === 'hospital' ? `🚑 Nằm viện (còn ${a.hospitalUntil - st.day} ngày)` : `${D.ACTIVITIES[actKey].icon} ${D.ACTIVITIES[actKey].short}${sc ? ` · tới ${AG.U.fmtDateShort(sc.end)}` : ''}`;
+      const lb = AG.Sched.label(a);
+      const film = actKey === 'film' || actKey === 'cinetour' ? AG.Sched.filmsOn(a.id)[0] : null;
+      const until = film ? (actKey === 'film' ? film.end : film.tour.end) : sc ? sc.end : null;
+      const label = actKey === 'hospital' ? `🚑 Nằm viện (còn ${a.hospitalUntil - st.day} ngày)` : `${lb.icon} ${esc(['hospital', 'idle', 'rest'].includes(lb.key) || D.ACTIVITIES[lb.key].type === 'train' || D.ACTIVITIES[lb.key].type === 'care' || D.ACTIVITIES[lb.key].type === 'job' ? lb.short : lb.name)}${until != null ? ` · tới ${AG.U.fmtDateShort(until)}` : ''}`;
       const stam = a.stats.stamina;
       return `<button class="today-card card ${stam <= 20 && actKey !== 'hospital' ? 'danger' : ''}" data-aid="${a.id}">
         <div class="ava ava-sm">${AG.Avatar.forArtist(a)}</div>
         <div class="flex-1 min-w-0 text-left">
           <div class="flex items-center gap-1.5"><b class="truncate">${esc(A.displayName(a))}</b>
-            <span class="tag ${a.status === 'debuted' ? 'tag-pink' : 'tag-mint'}">${a.status === 'debuted' ? 'Nghệ sĩ' : 'Thực tập'}</span></div>
+            ${AG.Office.statusTag(a)}</div>
           <div class="text-[12px] opacity-80 truncate">${label}</div>
           <div class="mini-bar ${stam <= 20 ? 'warn' : ''}"><i style="width:${stam}%"></i></div>
         </div>
@@ -173,11 +167,17 @@ AG.Office = (() => {
 
   function refresh() { renderScene(); renderToday(); updateHud(); }
 
+  /** Nhãn trạng thái: Nghệ sĩ / Thực tập (đã công khai hay chưa) */
+  function statusTag(a) {
+    if (a.status === 'debuted') return '<span class="tag tag-pink">Nghệ sĩ</span>';
+    return a.publicized ? '<span class="tag tag-lav">TTS · Đã công khai</span>' : '<span class="tag tag-mint">Thực tập</span>';
+  }
+
   AG.bus.on('tick', updateHud);
   AG.bus.on('speed', updateHud);
   AG.bus.on('session', refresh);
   AG.bus.on('dayStart', refresh);
   AG.bus.on('changed', refresh);
 
-  return { render, refresh, updateHud };
+  return { render, refresh, updateHud, whoInRoom, statusTag };
 })();

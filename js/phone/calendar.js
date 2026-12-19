@@ -20,12 +20,17 @@
     }).join('');
 
     const rows = st.artists.map((a) => {
-      const bars = AG.Sched.forArtist(a.id).filter((x) => x.end >= from && x.start < to).map((x) => {
-        const X = D.ACTIVITIES[x.act];
+      const films = (st.films || []).filter((f) => f.aid === a.id).flatMap((f) => [{ start: f.start, end: f.end, t: f.title, icon: '🎬', c: '#D9CCF6' }].concat(f.tour ? [{ start: f.tour.start, end: f.tour.end, t: 'Cine Tour', icon: '🎫', c: '#FCEBA6' }] : []))
+        .filter((x) => x.end >= from && x.start < to).map((x) => {
+          const s0 = Math.max(x.start, from), e0 = Math.min(x.end, to - 1), w = (e0 - s0 + 1) * W - 4;
+          return `<div class="tl-bar tl-film" style="left:${(s0 - from) * W + 2}px;width:${w}px;background:${x.c}"><span>${x.icon}</span>${w > 70 ? `<b>${esc(x.t)}</b>` : ''}</div>`;
+        }).join('');
+      const bars = films + AG.Sched.forArtist(a.id).filter((x) => x.end >= from && x.start < to).map((x) => {
+        const X = AG.Sched.itemLabel(x);
         const s0 = Math.max(x.start, from), e0 = Math.min(x.end, to - 1);
         const w = (e0 - s0 + 1) * W - 4;
         return `<button class="tl-bar" data-sid="${x.id}" style="left:${(s0 - from) * W + 2}px;width:${w}px;background:${X.color}">
-          <span>${X.icon}</span>${w > 70 ? `<b>${X.short}</b>` : ''}${w > 150 ? `<small>${fmtDateShort(x.start)}→${fmtDateShort(x.end)}</small>` : ''}</button>`;
+          <span>${X.icon}</span>${w > 70 ? `<b>${esc(X.short)}</b>` : ''}${w > 150 ? `<small>${fmtDateShort(x.start)}→${fmtDateShort(x.end)}</small>` : ''}</button>`;
       }).join('');
       const hosp = a.hospitalUntil != null
         ? `<div class="tl-bar hosp" style="left:${(Math.max(st.day, from) - from) * W + 2}px;width:${(Math.min(a.hospitalUntil, to) - Math.max(st.day, from)) * W - 4}px"><span>🚑</span><b>Nằm viện</b></div>` : '';
@@ -53,10 +58,10 @@
       <div class="sec-label mt-3 mb-1">Lịch sắp tới</div>
       <div class="space-y-1.5">${upcoming.length ? upcoming.map((x) => {
         const a = AG.S.artist(x.aid); if (!a) return '';
-        const X = D.ACTIVITIES[x.act];
+        const X = AG.Sched.itemLabel(x);
         return `<button class="up-item" data-sid="${x.id}" style="--c:${X.color}">
           <span class="text-lg">${X.icon}</span>
-          <div class="flex-1 min-w-0 text-left"><b class="block truncate">${X.name}</b><small>${esc(A.displayName(a))}</small></div>
+          <div class="flex-1 min-w-0 text-left"><b class="block truncate">${esc(X.name)}</b><small>${esc(A.displayName(a))}</small></div>
           <div class="text-right text-[11px] leading-tight"><b>${fmtDateShort(x.start)}</b><br>→ ${fmtDateShort(x.end)}</div></button>`;
       }).join('') : '<div class="empty">Chưa có lịch nào. Xếp lịch đi sếp ơi!</div>'}</div>`;
 
@@ -78,11 +83,11 @@
   function detail(sid, ctx) {
     const st = AG.S.get();
     const x = st.schedules.find((s) => s.id === sid); if (!x) return;
-    const a = AG.S.artist(x.aid), X = D.ACTIVITIES[x.act];
+    const a = AG.S.artist(x.aid), X = { ...D.ACTIVITIES[x.act], ...AG.Sched.itemLabel(x) };
     const running = x.start <= st.day;
-    const lockedCare = X.type === 'care' && x.applied;
+    const lockedCare = (X.type === 'care' && x.applied) || X.type === 'gig';
     AG.UI.modal({
-      title: `${X.icon} ${X.name}`, cls: 'max-w-[340px]',
+      title: `${X.icon} ${esc(X.name)}`, cls: 'max-w-[340px]',
       html: `<div class="flex items-center gap-3 mb-3"><div class="ava ava-sm">${AG.Avatar.forArtist(a)}</div><b>${esc(A.displayName(a))}</b></div>
         <div class="info-card">
           <div class="info-row"><span>Bắt đầu</span><b>${weekday(x.start)}, ${fmtDate(x.start)}</b></div>
@@ -90,7 +95,8 @@
           <div class="info-row"><span>Số ngày</span><b>${x.end - x.start + 1} ngày</b></div>
           <div class="info-row"><span>Trạng thái</span><b>${x.end < st.day ? 'Đã xong' : running ? 'Đang diễn ra' : 'Sắp tới'}</b></div>
         </div>
-        ${lockedCare ? '<p class="text-[12px] opacity-70 mt-2">Liệu trình đã thực hiện, đang trong thời gian hồi phục nên không hủy được.</p>'
+        ${x.gig && x.gig.where ? `<p class="text-[12px] opacity-75 mt-2">📍 ${esc(x.gig.where)}</p>` : ''}
+        ${lockedCare ? `<p class="text-[12px] opacity-70 mt-2">${X.type === 'gig' ? 'Lịch đã chốt với đối tác / ê-kíp nên không hủy được.' : 'Liệu trình đã thực hiện, đang trong thời gian hồi phục nên không hủy được.'}</p>`
           : x.end >= st.day ? `<button class="btn btn-ghost w-full mt-3" id="del">🗑️ ${running ? 'Dừng lịch từ hôm nay' : 'Hủy lịch này'}</button>` : ''}
         ${X.type === 'care' && !x.applied ? '<p class="text-[11px] opacity-60 mt-1 text-center">Chi phí liệu trình đã trả sẽ không được hoàn lại.</p>' : ''}`,
       onMount(body, close) {

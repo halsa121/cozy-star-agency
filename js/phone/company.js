@@ -18,6 +18,7 @@
       const cb = body.querySelector('#co-body');
       cb.innerHTML = tab === 'roster' ? roster(st) : tab === 'compare' ? compare(st) : info(st);
       cb.querySelectorAll('[data-prof]').forEach((b) => (b.onclick = () => AG.Profile.open(b.dataset.prof)));
+      const up = cb.querySelector('#lock-up'); if (up) up.onclick = () => AG.Phone.openApp('estate');
       cb.querySelectorAll('[data-debut]').forEach((b) => (b.onclick = () => {
         const a = AG.S.artist(b.dataset.debut);
         const why = AG.Contract.canDebut(a);
@@ -39,7 +40,7 @@
         <div class="flex gap-2.5 items-center">
           <div class="ava ava-sm">${AG.Avatar.forArtist(a)}</div>
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1"><b class="truncate">${esc(A.displayName(a))}</b><span class="tag ${a.status === 'debuted' ? 'tag-pink' : 'tag-mint'}">${a.status === 'debuted' ? 'Nghệ sĩ' : 'Thực tập'}</span></div>
+            <div class="flex items-center gap-1"><b class="truncate">${esc(A.displayName(a))}</b>${AG.Office.statusTag(a)}</div>
             <small class="opacity-75 block">${A.age(a)} tuổi · ${a.flag} · ${term.label}: ${term.value}</small>
             <small class="block">${top.map((k) => `${D.STAT_ICONS[k]}${a.stats[k]}`).join('  ')} · 👥 ${a.fans.toLocaleString('vi-VN')}</small>
           </div>
@@ -74,12 +75,14 @@
     const staff = st.staff.reduce((s, p) => s + p.salary, 0);
     const allow = st.artists.length * D.ECON.allowance;
     const interest = Math.round(st.bank.loan * D.ECON.loanRate);
-    const total = st.office.rent + salaries + staff + allow + interest;
+    const dorm = AG.Dorm.info().cost;
+    const rent = st.office.owned ? 0 : st.office.rent;
+    const total = rent + salaries + staff + allow + interest + dorm;
     const row = (k, v) => `<div class="ledger-row"><span>${k}</span><b>${v}</b></div>`;
     return `<div class="co-card mt-2">
-        <div class="text-center"><div class="text-3xl">🏚️</div><b>Cấp ${st.office.level} – ${esc(st.office.name)}</b>
+        <div class="text-center"><div class="text-3xl">${st.office.level > 1 ? '🏢' : '🏚️'}</div><b>Cấp ${st.office.level} – ${esc(st.office.name)}</b>${st.office.owned ? ' <span class="tag tag-mint">Sở hữu</span>' : ''}
         <div class="text-[12px] opacity-70">Sức chứa ${st.artists.length}/${st.office.cap} nghệ sĩ</div></div>
-        <button class="btn btn-sm btn-ghost w-full mt-2 opacity-60" id="lock-up">🔒 Nâng cấp trụ sở (phiên bản 2)</button>
+        <button class="btn btn-sm btn-butter w-full mt-2" id="lock-up">🔑 Mở app Bất động sản</button>
       </div>
       <div class="co-card mt-2">
         ${row('Giám đốc', esc(AG.S.ceoFull()))}
@@ -87,7 +90,8 @@
         ${st.staff.map((p) => row(`${p.role}`, esc(p.name))).join('')}
       </div>
       <div class="co-card mt-2"><div class="sec-label">Chi phí cố định mỗi tháng (dự kiến)</div>
-        ${row('Tiền thuê trụ sở', money(st.office.rent))}
+        ${row('Tiền thuê trụ sở', st.office.owned ? 'Đã mua đứt' : money(rent))}
+        ${dorm ? row('Ký túc xá', money(dorm)) : ''}
         ${row('Lương nhân viên', money(staff))}
         ${row('Lương nghệ sĩ', money(salaries))}
         ${row(`Sinh hoạt phí (${st.artists.length} × 1,5tr)`, money(allow))}
