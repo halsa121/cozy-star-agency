@@ -89,7 +89,7 @@ button:disabled { cursor: not-allowed; }
 .ava { position: relative; display: grid; place-items: center; flex-shrink: 0; }
 .ava img.chibi { object-fit: contain;
   width: 100%; height: 100%;
-  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 3px rgba(92, 75, 81, .18));
+  filter: none;
 }
 .ava-md { width: 96px; height: 120px; }
 .ava-lg { width: 128px; height: 160px; }
@@ -101,7 +101,7 @@ button:disabled { cursor: not-allowed; }
 .ava-xxs img.chibi, .ava-xs img.chibi, .ava-sm img.chibi { position: absolute; width: 146%; height: auto; left: 50%; top: 1%; transform: translateX(-50%); filter: none; max-width: none; }
 .ceo-ava { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ink); background: var(--butter); display: grid; place-items: center; font-size: 18px; }
 .hero-ava { width: 128px; height: 160px; margin: 0 auto; }
-.hero-ava img { width: 100%; height: 100%; filter: drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff); }
+.hero-ava img { width: 100%; height: 100%; }
 
 .hearts { display: inline-flex; gap: 1px; font-size: 16px; line-height: 1; }
 .heart { color: #E7C9CF; }
@@ -141,8 +141,8 @@ button:disabled { cursor: not-allowed; }
 /* nhân vật cùng tỷ lệ điểm ảnh với nền phòng: 32px / 200px = 16% */
 .sprite { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; background: none; border: 0; width: 16%; }
 .sprite-ava { width: 100%; aspect-ratio: 32 / 40; }
-.sprite-ava svg, .sprite-ava img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff); }
-.name-tag { margin-top: -6px; background: #fff; border: 1.5px solid var(--ink); border-radius: 99px; padding: 1px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+.sprite-ava svg, .sprite-ava img { width: 100%; height: 100%; object-fit: contain; }
+.name-tag { margin-top: 2px; background: #fff; border: 1.5px solid var(--ink); border-radius: 99px; padding: 1px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
 .sprite-bubble { position: absolute; top: -14px; right: -14px; background: #fff; border: 1.5px solid var(--ink); border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; font-size: 14px; z-index: 2; animation: pop 2.4s ease-in-out infinite; }
 .npc { width: 16%; }
 .npc-bubble { position: absolute; right: 6%; top: 22%; width: 52%; background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
@@ -208,7 +208,7 @@ button:disabled { cursor: not-allowed; }
 /* ---------- hồ sơ ---------- */
 .profile-head { display: flex; gap: 12px; align-items: flex-start; }
 .ava-frame { width: 112px; height: 160px; flex-shrink: 0; border-radius: 22px; border: 2px solid var(--ink); background: radial-gradient(circle at 50% 35%, #FFF6FB, #F3E4FF 55%, #FFDCE8); padding: 8px 6px 2px; overflow: hidden; box-shadow: inset 0 -14px 0 rgba(255, 255, 255, .08); }
-.ava-frame svg, .ava-frame img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff); }
+.ava-frame svg, .ava-frame img { width: 100%; height: 100%; object-fit: contain; }
 .tabs { display: flex; gap: 4px; background: #F5E9DE; border: 2px solid var(--ink); border-radius: 14px; padding: 3px; margin: 12px 0 10px; }
 .tabs button { flex: 1; padding: 7px 4px; border-radius: 10px; font-weight: 700; font-size: 14px; }
 .tabs button.on { background: #fff; box-shadow: 0 2px 0 rgba(92, 75, 81, .25); }
