@@ -31,7 +31,9 @@ js/phone/             phone (khung điện thoại), calendar, bank, company (+ 
 Mọi module dùng chung namespace `window.AG`, giao tiếp qua `AG.bus` (tick, session, dayEnd, dayStart, changed).
 
 ## Thay avatar bằng ảnh PixelLab thật
-Avatar hiện được vẽ bằng SVG (chibi, viền nâu ấm, cel-shading, má hồng, viền trắng kiểu sticker).
+Avatar hiện được vẽ bằng SVG theo phong cách anime/webtoon dáng cao mảnh mai (mặt thon, mắt long lanh,
+má hồng, tóc mềm, váy xếp ly, tư thế chống hông), viền nâu ấm và viền trắng kiểu sticker.
+Ở danh sách nhỏ, avatar hiển thị dạng huy hiệu chân dung tròn.
 Để dùng ảnh PNG từ PixelLab, đặt ảnh vào `assets/avatars/` và gán `look.img = 'assets/avatars/ten-anh.png'`
 cho nghệ sĩ — `AG.Avatar.svg()` sẽ tự hiển thị ảnh thay cho SVG.
 

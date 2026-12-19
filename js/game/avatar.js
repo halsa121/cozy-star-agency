@@ -1,25 +1,24 @@
 /* ==========================================================
- * avatar.js — tạo nhân vật chibi 2D (SVG) phong cách sticker
- * Tỉ lệ đầu:thân ≈ 1:3, viền nâu ấm dày, cel-shading nhẹ,
- * mắt to long lanh, má hồng. Có thể thay bằng ảnh PixelLab
- * thật bằng cách đặt look.img = 'assets/avatars/xxx.png'.
+ * avatar.js — nhân vật 2D phong cách anime/webtoon mảnh mai
+ * Dáng cao (đầu ≈ 1/7 chiều cao), mặt thon cằm nhọn, mắt long lanh,
+ * má hồng nhẹ, tóc mềm mượt, viền nâu ấm mảnh, đổ bóng cel nhẹ.
+ * Có thể thay bằng ảnh thật: đặt look.img = 'assets/avatars/xxx.png'.
  * ========================================================== */
 AG.Avatar = (() => {
   const L = '#5A3A31'; // lineart nâu ấm
-  const SW = 3.2;
+  const SW = 2.2;
   const P = {
-    skin: ['#FFE6D5', '#FCD7BF', '#F5C7A6', '#EBB28D', '#D99C74'],
+    skin: ['#FFE9DC', '#FCDCC6', '#F5CBAE', '#EBB592', '#D99F78'],
     hair: ['#2B2023', '#2B2023', '#3E2A24', '#5B3A29', '#7A4A2E', '#C98F5B', '#E9C47E', '#B7A3E6', '#F3A0BC'],
-    eye: ['#4A2C22', '#3B2B4F', '#2F4A3A', '#5A3A1E', '#3A2420'],
-    shirt: ['#FFFFFF', '#FFC9D9', '#BDEBD5', '#FCEBA6', '#D9CCF6', '#CDE8F6', '#FFD59E', '#F6B0B0'],
+    eye: ['#4A2C22', '#3B2B4F', '#2F4A3A', '#5A3A1E', '#3A2420', '#6B4A8F'],
+    shirt: ['#FFFFFF', '#FFFFFF', '#FFC9D9', '#BDEBD5', '#FCEBA6', '#D9CCF6', '#CDE8F6', '#FFD59E', '#F6B0B0'],
     pants: ['#2E3A5C', '#56688F', '#8C6E5A', '#3B3B48', '#7EA3C9', '#E9E4DA'],
-    skirt: ['#F497B6', '#B9A6E8', '#8FD3B6', '#2E3A5C', '#F6D76B'],
-    shoes: ['#FFFFFF', '#F6A5A5', '#5C4B51', '#FCEBA6', '#CDE8F6'],
+    skirt: ['#C9B6EC', '#B9A6E8', '#F497B6', '#8FD3B6', '#2E3A5C', '#F6D76B', '#E8E0F7'],
+    shoes: ['#FFFFFF', '#F6A5A5', '#5C4B51', '#FCEBA6', '#CDE8F6', '#E8D7C7'],
   };
   const HAIR_M = ['undercut', 'messy', 'sidepart'];
-  const HAIR_F = ['bob', 'long', 'ponytail', 'buns', 'twintails'];
-  const ACC = ['none', 'none', 'gymbag', 'shaker', 'headphones', 'glasses', 'mic', 'bow'];
-
+  const HAIR_F = ['long', 'long', 'bob', 'ponytail', 'buns', 'twintails'];
+  const ACC = ['none', 'none', 'none', 'gymbag', 'shaker', 'headphones', 'glasses', 'mic', 'bow'];
   const { pick } = AG.U;
 
   function mix(hex, t = 0.45, to = 255) {
@@ -40,213 +39,245 @@ AG.Avatar = (() => {
       hairStyle: pick(F ? HAIR_F : HAIR_M),
       fringe: F ? pick(['bangs', 'swept']) : null,
       eye: pick(P.eye),
-      top: pick(['tee', 'tee', 'hoodie']),
+      top: F ? pick(['tee', 'offshoulder', 'offshoulder', 'hoodie']) : pick(['tee', 'tee', 'hoodie']),
       shirt: pick(P.shirt),
-      bottom: F ? pick(['skirt', 'pants', 'shorts']) : pick(['pants', 'pants', 'shorts']),
+      bottom: F ? pick(['skirt', 'skirt', 'pants', 'shorts']) : pick(['pants', 'pants', 'shorts']),
       pants: pick(P.pants),
       skirt: pick(P.skirt),
       stripe: Math.random() < 0.5,
       shoes: pick(P.shoes),
+      pose: F ? pick(['hip', 'hip', 'relaxed']) : pick(['relaxed', 'relaxed', 'hip']),
       acc,
     };
   }
 
-  /* Nhân vật mẫu theo mô tả: chàng trai châu Á, undercut đen, áo phông trắng,
-     quần thể thao navy, túi gym đỏ, cầm bình lắc. */
+  /* Chàng trai mẫu: undercut đen, áo phông trắng, quần thể thao navy, túi gym đỏ, bình lắc. */
   function gymBoyLook() {
-    return { gender: 'M', skin: '#FCD7BF', hair: '#2B2023', hairStyle: 'undercut', eye: '#4A2C22', top: 'tee', shirt: '#FFFFFF',
-      bottom: 'pants', pants: '#2E3A5C', stripe: true, shoes: '#FFFFFF', acc: 'gymshaker' };
+    return { gender: 'M', skin: '#FCDCC6', hair: '#2B2023', hairStyle: 'undercut', eye: '#4A2C22', top: 'tee', shirt: '#FFFFFF',
+      bottom: 'pants', pants: '#2E3A5C', stripe: true, shoes: '#FFFFFF', pose: 'relaxed', acc: 'gymshaker' };
   }
 
   function staffLook() {
-    return { gender: 'F', skin: '#FCD7BF', hair: '#5B3A29', hairStyle: 'bob', fringe: 'swept', eye: '#3B2B4F', top: 'tee', shirt: '#D9CCF6',
-      bottom: 'skirt', skirt: '#2E3A5C', shoes: '#5C4B51', acc: 'glasses' };
+    return { gender: 'F', skin: '#FCDCC6', hair: '#5B3A29', hairStyle: 'bob', fringe: 'swept', eye: '#3B2B4F', top: 'tee', shirt: '#D9CCF6',
+      bottom: 'skirt', skirt: '#2E3A5C', shoes: '#5C4B51', pose: 'relaxed', acc: 'glasses' };
   }
 
-  /* ---------------- các phần cơ thể ---------------- */
-  const s = (extra = '') => `stroke="${L}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round" ${extra}`;
+  /* ---------------- công cụ vẽ ---------------- */
+  const s = (w = SW) => `stroke="${L}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  /** Chi (tay/chân) = nét dày có viền: vẽ nét đậm màu viền rồi nét màu bên trong */
+  const limb = (pts, color, w) => {
+    const d = 'M' + pts.map((p) => p.join(',')).join(' L');
+    return `<path d="${d}" fill="none" stroke="${L}" stroke-width="${w + SW * 2}" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  };
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
+  /* Khung xương theo giới tính & dáng đứng */
+  function rig(lk) {
+    const F = lk.gender === 'F';
+    const sh = F ? [[78, 110], [122, 110]] : [[72, 112], [128, 112]];
+    const armW = F ? 9 : 11;
+    const left = [sh[0], [sh[0][0] - 8, 168], [sh[0][0] - 10, 222]];
+    const right = lk.pose === 'hip'
+      ? [sh[1], [sh[1][0] + 24, 148], [sh[1][0] - 3, 172]]
+      : [sh[1], [sh[1][0] + 8, 168], [sh[1][0] + 10, 222]];
+    const waist = F ? 168 : 178;
+    const legX = F ? [90, 110] : [88, 112];
+    return { F, sh, armW, left, right, waist, legX, legW: F ? 12 : 14 };
+  }
+
+  /* ---------------- tóc ---------------- */
   function backHair(lk) {
     const c = lk.hair;
-    const cap = `<path d="M46,70 C40,22 72,10 100,10 C128,10 160,22 154,70 Z" fill="${c}" ${s()}/>`;
+    const cap = `<path d="M74,54 C70,14 130,14 126,54 Z" fill="${c}" ${s()}/>`;
     switch (lk.hairStyle) {
-      case 'bob': return `<path d="M44,64 C40,18 72,10 100,10 C128,10 160,18 156,64 L160,114 Q150,124 138,112 L62,112 Q50,124 40,114 Z" fill="${c}" ${s()}/>`;
-      case 'long': return `<path d="M44,64 C40,18 72,10 100,10 C128,10 160,18 156,64 L166,176 Q152,188 136,176 L64,176 Q48,188 34,176 Z" fill="${c}" ${s()}/>`;
-      case 'ponytail': return `<path d="M138,36 Q190,52 176,128 Q168,150 156,124 Q166,84 132,58 Z" fill="${c}" ${s()}/>${cap}`;
-      case 'buns': return `<circle cx="56" cy="30" r="17" fill="${c}" ${s()}/><circle cx="144" cy="30" r="17" fill="${c}" ${s()}/>${cap}`;
-      case 'twintails': return `<path d="M52,48 Q20,70 26,138 Q32,152 44,140 Q40,96 62,62 Z" fill="${c}" ${s()}/><path d="M148,48 Q180,70 174,138 Q168,152 156,140 Q160,96 138,62 Z" fill="${c}" ${s()}/>${cap}`;
-      default: return cap;
+      case 'long': return `<path d="M74,46 C70,12 130,12 126,46 C128,90 136,130 134,170 Q138,190 128,206 Q122,196 116,208 Q108,196 100,206 Q92,196 84,208 Q78,196 72,206 Q62,190 66,170 C64,130 72,90 74,46 Z" fill="${c}" ${s()}/>`;
+      case 'bob': return `<path d="M74,46 C70,14 130,14 126,46 C128,70 133,90 129,104 Q114,108 100,101 Q86,108 71,104 C67,90 72,70 74,46 Z" fill="${c}" ${s()}/>`;
+      case 'ponytail': return `<path d="M118,32 Q156,48 146,112 Q142,150 128,174 Q132,132 124,98 Q128,70 114,46 Z" fill="${c}" ${s()}/>${cap}`;
+      case 'buns': return `<circle cx="79" cy="24" r="11" fill="${c}" ${s()}/><circle cx="121" cy="24" r="11" fill="${c}" ${s()}/>${cap}`;
+      case 'twintails': return `<path d="M80,38 Q56,60 60,122 Q58,162 70,184 Q74,142 78,112 Q80,82 88,56 Z" fill="${c}" ${s()}/>
+        <path d="M120,38 Q144,60 140,122 Q142,162 130,184 Q126,142 122,112 Q120,82 112,56 Z" fill="${c}" ${s()}/>${cap}`;
+      default: return `<path d="M75,56 C70,16 130,16 125,56 Z" fill="${c}" ${s()}/>`;
     }
   }
 
   function frontHair(lk) {
     const c = lk.hair;
-    const hl = `<path d="M72,30 Q86,22 102,24" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round"/>`;
     let d;
     switch (lk.hairStyle) {
-      case 'undercut': d = 'M50,70 C46,28 70,14 100,14 C132,14 156,28 150,66 C145,50 138,42 126,36 C114,48 90,52 68,48 C60,54 54,62 50,70 Z'; break;
-      case 'messy': d = 'M50,68 C46,26 70,14 100,14 C130,14 154,26 150,68 L142,50 L134,62 L126,44 L114,58 L104,42 L92,58 L82,44 L74,60 L64,48 Z'; break;
-      case 'sidepart': d = 'M50,72 C44,28 70,12 102,14 C134,16 156,32 150,70 C140,50 120,40 96,44 C80,48 64,56 50,72 Z'; break;
+      case 'undercut': d = 'M76,54 C72,24 90,14 102,14 C118,14 128,26 124,52 C121,40 114,34 106,32 C98,42 86,44 80,40 C78,44 77,49 76,54 Z'; break;
+      case 'messy': d = 'M76,58 C72,24 90,16 100,16 C112,16 128,24 124,58 L120,46 L116,54 L112,40 L106,50 L100,38 L94,50 L88,40 L84,52 L80,44 Z'; break;
+      case 'sidepart': d = 'M76,60 C72,22 92,14 104,16 C118,18 128,30 124,58 C118,44 108,38 96,40 C88,42 80,48 76,60 Z'; break;
       default:
         d = lk.fringe === 'bangs'
-          ? 'M50,72 C48,24 72,14 100,14 C128,14 152,24 150,72 Q146,56 136,52 Q128,60 118,50 Q108,60 100,50 Q90,60 82,50 Q72,60 64,52 Q54,56 50,72 Z'
-          : 'M50,76 C46,26 72,12 100,12 C130,12 154,26 150,74 C146,56 140,48 132,42 C116,60 86,58 66,46 C58,54 52,64 50,76 Z';
+          ? 'M76,60 C72,26 90,18 100,18 C112,18 128,26 124,60 Q120,46 114,42 Q110,50 104,44 Q98,52 92,44 Q86,52 82,46 Q78,52 76,60 Z'
+          : 'M76,62 C72,24 92,16 102,16 C118,16 128,28 124,60 C120,46 114,40 108,36 C100,48 88,50 80,44 C78,50 77,56 76,62 Z';
     }
     let out = `<path d="${d}" fill="${c}" ${s()}/>`;
-    if (lk.hairStyle === 'undercut') out += `<path d="M120,22 Q132,30 136,40" fill="none" stroke="${L}" stroke-width="2" stroke-opacity=".5" stroke-linecap="round"/>`;
-    if (['bob', 'long', 'ponytail', 'buns', 'twintails'].includes(lk.hairStyle)) {
-      out += `<path d="M50,62 Q44,96 54,118 Q60,100 60,72 Z" fill="${c}" ${s()}/><path d="M150,62 Q156,96 146,118 Q140,100 140,72 Z" fill="${c}" ${s()}/>`;
+    if (!HAIR_M.includes(lk.hairStyle)) {
+      out += `<path d="M77,48 Q71,80 76,104 Q81,86 81,58 Z" fill="${c}" ${s()}/><path d="M123,48 Q129,80 124,104 Q119,86 119,58 Z" fill="${c}" ${s()}/>`;
+    } else {
+      out += `<path d="M76,50 Q75,60 77,66 M124,50 Q125,60 123,66" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
     }
-    return out + hl;
+    out += `<path d="M86,28 Q96,21 108,23" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M113,26 Q118,28 121,33" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>`;
+    return out;
   }
 
+  /* ---------------- mặt ---------------- */
   function face(lk, mood) {
-    const e = lk.eye, irisLite = mix(e, 0.45);
-    const eye = (cx) => `
-      <ellipse cx="${cx}" cy="74" rx="9.5" ry="12" fill="${e}" stroke="${L}" stroke-width="2.4"/>
-      <ellipse cx="${cx}" cy="79" rx="6" ry="5.5" fill="${irisLite}" opacity=".7"/>
-      <circle cx="${cx - 3.5}" cy="69" r="4.2" fill="#fff"/><circle cx="${cx + 3.5}" cy="80" r="2" fill="#fff"/>`;
-    const closedEye = (cx) => `<path d="M${cx - 9},76 Q${cx},70 ${cx + 9},76" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round"/>`;
-    let eyes = mood === 'sick' ? closedEye(80) + closedEye(120) : eye(80) + eye(120);
-    if (lk.gender === 'F' && mood !== 'sick') eyes += `<path d="M70,66 L66,62 M130,66 L134,62" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`;
+    const e = lk.eye, lite = mix(e, 0.5);
+    const eye = (cx, flip) => `
+      <ellipse cx="${cx}" cy="63" rx="5.6" ry="7.4" fill="${e}"/>
+      <ellipse cx="${cx}" cy="66.5" rx="3.8" ry="3.4" fill="${lite}" opacity=".8"/>
+      <circle cx="${cx - 1.8}" cy="60" r="2.3" fill="#fff"/><circle cx="${cx + 1.6}" cy="66.5" r=".9" fill="#fff"/>
+      <path d="M${cx - 7},${57.5} Q${cx},${52.5} ${cx + 7},${57.5}" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>
+      ${lk.gender === 'F' ? `<path d="M${cx + (flip ? -7 : 7)},57.5 l${flip ? -2.5 : 2.5},-2" stroke="${L}" stroke-width="1.6" stroke-linecap="round"/>` : ''}`;
+    const closed = (cx) => `<path d="M${cx - 5},64 Q${cx},60 ${cx + 5},64" fill="none" stroke="${L}" stroke-width="2" stroke-linecap="round"/>`;
+    const eyes = mood === 'sick' ? closed(89) + closed(111) : eye(89, true) + eye(111, false);
     const brows = mood === 'tired'
-      ? `<path d="M70,58 Q78,60 86,56 M114,56 Q122,60 130,58" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`
-      : `<path d="M70,57 Q78,52 86,56 M114,56 Q122,52 130,57" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`;
-    const blush = `<ellipse cx="67" cy="90" rx="10" ry="5.5" fill="#FF8FA8" opacity=".5"/><ellipse cx="133" cy="90" rx="10" ry="5.5" fill="#FF8FA8" opacity=".5"/>`;
+      ? `<path d="M84,51 Q89,52 94,49 M106,49 Q111,52 116,51" fill="none" stroke="${L}" stroke-width="1.5" stroke-linecap="round"/>`
+      : `<path d="M84,51 Q89,48 94,50 M106,50 Q111,48 116,51" fill="none" stroke="${L}" stroke-width="1.5" stroke-linecap="round"/>`;
+    const blush = `<ellipse cx="83.5" cy="72" rx="4.5" ry="2.3" fill="#FF8FA8" opacity=".45"/><ellipse cx="116.5" cy="72" rx="4.5" ry="2.3" fill="#FF8FA8" opacity=".45"/>`;
+    const nose = `<path d="M100,69 q1,1.6 -.4,2.4" stroke="${mix(lk.skin, 0.45, 70)}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
     let mouth;
-    if (mood === 'tired') mouth = `<path d="M92,95 Q96,91 100,95 Q104,99 108,95" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M144,44 Q150,54 144,58 Q138,54 144,44 Z" fill="#9FD8F2" stroke="${L}" stroke-width="1.8"/>`;
-    else if (mood === 'sick') mouth = `<ellipse cx="100" cy="95" rx="3.5" ry="3" fill="#D9636F" stroke="${L}" stroke-width="2"/>`;
-    else mouth = `<path d="M91,90 Q100,102 109,90 Q100,94 91,90 Z" fill="#D9636F" stroke="${L}" stroke-width="2.2" stroke-linejoin="round"/>`;
-    const nose = `<path d="M99,84 Q101,85 100,86" stroke="${mix(lk.skin, 0.4, 80)}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    if (mood === 'tired') mouth = `<path d="M96,79 Q98,77.5 100,79 Q102,80.5 104,79" fill="none" stroke="${L}" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M126,40 Q130,47 126,50 Q122,47 126,40 Z" fill="#9FD8F2" stroke="${L}" stroke-width="1.2"/>`;
+    else if (mood === 'sick') mouth = `<ellipse cx="100" cy="79" rx="2" ry="1.6" fill="#D9636F"/>`;
+    else mouth = `<path d="M95.5,77.5 Q100,83 104.5,77.5 Q100,79.5 95.5,77.5 Z" fill="#E07A86" stroke="${L}" stroke-width="1.3" stroke-linejoin="round"/>`;
     return eyes + brows + blush + nose + mouth;
   }
 
-  function lower(lk) {
-    const shoes = `<ellipse cx="85" cy="266" rx="17" ry="10" fill="${lk.shoes}" ${s()}/><ellipse cx="115" cy="266" rx="17" ry="10" fill="${lk.shoes}" ${s()}/>`;
-    const skinLegs = (y) => `<rect x="76" y="${y}" width="19" height="${262 - y}" rx="9" fill="${lk.skin}" ${s()}/><rect x="105" y="${y}" width="19" height="${262 - y}" rx="9" fill="${lk.skin}" ${s()}/>`;
+  /* ---------------- thân dưới ---------------- */
+  function lower(lk, R) {
+    const [lx, rx] = R.legX, w = R.legW, y0 = R.waist;
+    const skinLegs = (from) => limb([[lx, from], [lx - 1, 292], [lx - 1, 378]], lk.skin, w) + limb([[rx, from], [rx + 1, 292], [rx + 1, 378]], lk.skin, w);
+    const shoes = (sandal) => `<ellipse cx="${lx - 3}" cy="386" rx="10" ry="5.5" fill="${lk.shoes}" ${s()}/><ellipse cx="${rx + 3}" cy="386" rx="10" ry="5.5" fill="${lk.shoes}" ${s()}/>
+      ${sandal ? `<path d="M${lx - 7},378 L${lx + 3},378 M${rx - 3},378 L${rx + 7},378" stroke="${mix(lk.shoes, 0.3, 60)}" stroke-width="2.4" stroke-linecap="round"/>` : ''}`;
     if (lk.bottom === 'skirt') {
-      return skinLegs(196) + shoes +
-        `<path d="M66,176 L134,176 L148,218 Q100,230 52,218 Z" fill="${lk.skirt}" ${s()}/>
-         <path d="M84,182 L78,220 M100,182 L100,224 M116,182 L122,220" stroke="${L}" stroke-opacity=".35" stroke-width="2"/>`;
+      const c = lk.skirt || '#C9B6EC';
+      const sk = `<path d="M82,${y0 - 4} L118,${y0 - 4} L148,300 Q100,312 52,300 Z" fill="${c}" ${s()}/>
+        <path d="M100,${y0 + 4} L100,306 M92,${y0 + 4} L78,303 M108,${y0 + 4} L122,303 M86,${y0 + 4} L63,300 M114,${y0 + 4} L137,300" stroke="${L}" stroke-opacity=".3" stroke-width="1.4"/>
+        <path d="M100,${y0 + 4} L120,${y0 + 4} L144,298 Q128,303 112,305 Z" fill="#000" opacity=".06"/>
+        <rect x="82" y="${y0 - 6}" width="36" height="9" rx="3" fill="${mix(c, 0.15, 0)}" ${s()}/>`;
+      return skinLegs(290) + shoes(true) + sk;
     }
+    const hip = `<path d="M${R.F ? 82 : 74},${y0 - 4} L${R.F ? 118 : 126},${y0 - 4} L${R.F ? 122 : 128},${y0 + 32} L${R.F ? 78 : 72},${y0 + 32} Z" fill="${lk.pants}" ${s()}/>`;
     if (lk.bottom === 'shorts') {
-      return skinLegs(200) + shoes +
-        `<rect x="68" y="178" width="64" height="22" rx="8" fill="${lk.pants}" ${s()}/>
-         <rect x="70" y="190" width="28" height="24" rx="8" fill="${lk.pants}" ${s()}/><rect x="102" y="190" width="28" height="24" rx="8" fill="${lk.pants}" ${s()}/>`;
+      return skinLegs(y0 + 30) + shoes(false) + hip +
+        limb([[lx, y0 + 20], [lx - 1, y0 + 52]], lk.pants, w + 8) + limb([[rx, y0 + 20], [rx + 1, y0 + 52]], lk.pants, w + 8);
     }
-    const stripe = lk.stripe ? `<path d="M74,192 L74,256 M126,192 L126,256" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` : '';
-    return `<rect x="70" y="184" width="28" height="78" rx="11" fill="${lk.pants}" ${s()}/>
-      <rect x="102" y="184" width="28" height="78" rx="11" fill="${lk.pants}" ${s()}/>
-      <rect x="68" y="176" width="64" height="24" rx="9" fill="${lk.pants}" ${s()}/>
-      <path d="M100,186 L100,206" stroke="${L}" stroke-opacity=".4" stroke-width="2"/>
-      <path d="M106,190 L128,190 L128,256 L114,258 Z" fill="#000" opacity=".08"/>` + stripe + shoes;
+    const stripe = lk.stripe ? `<path d="M${lx - 10},${y0 + 24} L${lx - 10},372 M${rx + 10},${y0 + 24} L${rx + 10},372" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` : '';
+    return shoes(false) + limb([[lx, y0 + 16], [lx - 1, 292], [lx - 1, 376]], lk.pants, w + 8) + limb([[rx, y0 + 16], [rx + 1, 292], [rx + 1, 376]], lk.pants, w + 8) +
+      hip + `<path d="M100,${y0 + 6} L100,${y0 + 30}" stroke="${L}" stroke-opacity=".35" stroke-width="1.5"/>` + stripe;
   }
 
-  function arm(lk, side) {
-    const left = side === 'L';
-    const x = left ? 58 : 124, ang = left ? 14 : -14, px = left ? 68 : 132;
-    const long = lk.top === 'hoodie';
-    return `<g transform="rotate(${ang} ${px} 128)">
-      <rect x="${x}" y="124" width="18" height="60" rx="9" fill="${lk.skin}" ${s()}/>
-      <rect x="${x - 2}" y="121" width="22" height="${long ? 58 : 28}" rx="10" fill="${lk.shirt}" ${s()}/>
-    </g>`;
-  }
-  const hand = (x, y, lk) => `<circle cx="${x}" cy="${y}" r="9" fill="${lk.skin}" ${s()}/>`;
-
-  function torso(lk) {
+  /* ---------------- thân trên ---------------- */
+  function torso(lk, R) {
     const c = lk.shirt;
     let out = '';
-    if (lk.top === 'hoodie') out += `<path d="M74,118 Q100,104 126,118 L120,132 Q100,124 80,132 Z" fill="${mix(c, 0.15, 0)}" ${s()}/>`;
-    out += `<path d="M66,124 Q100,112 134,124 L140,186 Q100,195 60,186 Z" fill="${c}" ${s()}/>
-      <path d="M112,118 Q130,120 134,124 L140,186 Q126,190 114,191 Z" fill="#000" opacity=".07"/>`;
-    if (lk.top === 'hoodie') {
-      out += `<path d="M80,160 L120,160 L116,180 L84,180 Z" fill="none" ${s('stroke-opacity=".6"')}/>
-        <path d="M94,124 L92,146 M106,124 L108,146" stroke="${L}" stroke-width="2.2" stroke-linecap="round"/>`;
+    if (R.F) {
+      if (lk.top === 'offshoulder') {
+        out += `<path d="M74,108 Q100,100 126,108 L124,122 L76,122 Z" fill="${lk.skin}" ${s()}/>
+          <path d="M92,104 Q100,108 108,104" fill="none" stroke="${mix(lk.skin, 0.35, 60)}" stroke-width="1.2"/>
+          <path d="M74,114 Q100,122 126,114 Q127,134 120,150 Q116,160 117,168 L83,168 Q84,160 80,150 Q73,134 74,114 Z" fill="${c}" ${s()}/>
+          <path d="M74,114 q4,4 8,1 q4,4 8,1 q4,4 8,1 q4,4 8,1 q4,4 8,1 q4,4 8,1 q4,4 8,0" fill="none" stroke="${L}" stroke-opacity=".45" stroke-width="1.3"/>`;
+      } else {
+        out += `<path d="M76,106 Q100,100 124,106 Q128,130 120,150 Q116,160 117,168 L83,168 Q84,160 80,150 Q72,130 76,106 Z" fill="${c}" ${s()}/>
+          <path d="M92,104 Q100,112 108,104" fill="none" stroke="${L}" stroke-width="1.6" stroke-linecap="round"/>`;
+      }
+      out += `<path d="M108,110 Q124,108 124,116 Q126,136 119,152 Q116,162 117,168 L106,168 Z" fill="#000" opacity=".06"/>`;
     } else {
-      out += `<path d="M88,118 Q100,128 112,118" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`;
+      out += `<path d="M68,108 Q100,100 132,108 Q134,140 126,178 L74,178 Q66,140 68,108 Z" fill="${c}" ${s()}/>
+        <path d="M110,106 Q130,106 132,110 Q134,140 126,178 L112,178 Z" fill="#000" opacity=".06"/>
+        <path d="M91,104 Q100,113 109,104" fill="none" stroke="${L}" stroke-width="1.6" stroke-linecap="round"/>`;
+    }
+    if (lk.top === 'hoodie') {
+      out += `<path d="M86,100 Q100,94 114,100 L110,110 Q100,106 90,110 Z" fill="${mix(c, 0.15, 0)}" ${s(1.6)}/>
+        <path d="M95,108 L94,128 M105,108 L106,128" stroke="${L}" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M86,${R.waist - 30} L114,${R.waist - 30} L111,${R.waist - 12} L89,${R.waist - 12} Z" fill="none" ${s(1.4)} stroke-opacity=".6"/>`;
     }
     return out;
   }
 
-  function accBack(lk) {
-    if (lk.acc === 'gymbag' || lk.acc === 'gymshaker') {
-      return `<path d="M120,122 L52,196" stroke="#B9383F" stroke-width="5" stroke-linecap="round"/>`;
-    }
-    return '';
-  }
-
-  function accFront(lk) {
-    let out = '';
-    if (lk.acc === 'gymbag' || lk.acc === 'gymshaker') {
-      out += `<g><rect x="18" y="184" width="50" height="34" rx="12" fill="#E85D5D" ${s()}/>
-        <path d="M26,196 L60,196" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M30,186 Q43,170 56,186" fill="none" stroke="${L}" stroke-width="3"/>
-        <path d="M22,208 Q40,214 64,206" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="6"/></g>`;
-    }
-    if (lk.acc === 'shaker' || lk.acc === 'gymshaker') {
-      out += `<rect x="139" y="160" width="17" height="30" rx="4" fill="#F3FBF8" ${s()}/>
-        <rect x="137" y="154" width="21" height="9" rx="3" fill="#8FD3B6" ${s()}/>
-        <rect x="141" y="174" width="13" height="14" rx="2" fill="#F4C6A5" opacity=".7"/>`;
-    }
-    if (lk.acc === 'mic') {
-      out += `<path d="M147,186 L152,156" stroke="${L}" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="153" cy="150" r="9" fill="#BFC4D6" ${s()}/>`;
-    }
+  function arm(lk, R, pts) {
+    let out = limb(pts, lk.skin, R.armW);
+    if (lk.top === 'hoodie') out += limb([pts[0], pts[1], lerp(pts[1], pts[2], 0.82)], lk.shirt, R.armW + 5);
+    else if (lk.top === 'offshoulder') out += limb([lerp(pts[0], pts[1], 0.08), lerp(pts[0], pts[1], 0.42)], lk.shirt, R.armW + 9);
+    else out += limb([pts[0], lerp(pts[0], pts[1], 0.4)], lk.shirt, R.armW + 7);
     return out;
   }
+  const hand = (p, lk) => `<circle cx="${p[0]}" cy="${p[1]}" r="5.2" fill="${lk.skin}" ${s()}/>`;
 
-  function accHead(lk) {
+  /* ---------------- phụ kiện ---------------- */
+  function accessories(lk, R) {
+    const lh = R.left[2], rh = R.right[2];
+    let back = '', front = '', head = '', neck = '';
+    const bag = lk.acc === 'gymbag' || lk.acc === 'gymshaker';
+    if (bag) {
+      front += `<path d="M${lh[0] - 8},${lh[1] + 14} Q${lh[0]},${lh[1] - 8} ${lh[0] + 8},${lh[1] + 14}" fill="none" stroke="${L}" stroke-width="2.4"/>
+        <rect x="${lh[0] - 24}" y="${lh[1] + 12}" width="48" height="30" rx="10" fill="#E85D5D" ${s()}/>
+        <path d="M${lh[0] - 17},${lh[1] + 22} L${lh[0] + 17},${lh[1] + 22}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M${lh[0] - 20},${lh[1] + 34} Q${lh[0]},${lh[1] + 40} ${lh[0] + 20},${lh[1] + 32}" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="5"/>`;
+    }
+    if ((lk.acc === 'shaker' || lk.acc === 'gymshaker') && lk.pose !== 'hip') {
+      front += `<rect x="${rh[0] - 7}" y="${rh[1] - 18}" width="14" height="26" rx="3" fill="#F3FBF8" ${s()}/>
+        <rect x="${rh[0] - 9}" y="${rh[1] - 24}" width="18" height="8" rx="3" fill="#8FD3B6" ${s()}/>
+        <rect x="${rh[0] - 5}" y="${rh[1] - 4}" width="10" height="10" rx="2" fill="#F4C6A5" opacity=".7"/>`;
+    }
+    if (lk.acc === 'mic' && lk.pose !== 'hip') {
+      front += `<path d="M${rh[0]},${rh[1]} L${rh[0] + 4},${rh[1] - 26}" stroke="${L}" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${rh[0] + 5}" cy="${rh[1] - 31}" r="6.5" fill="#BFC4D6" ${s()}/>`;
+    }
+    if (lk.acc === 'headphones') {
+      neck = `<path d="M86,100 Q100,114 114,100" fill="none" stroke="${L}" stroke-width="3.2" stroke-linecap="round"/>
+        <rect x="79" y="93" width="10" height="13" rx="4" fill="#F497B6" ${s(1.6)}/><rect x="111" y="93" width="10" height="13" rx="4" fill="#F497B6" ${s(1.6)}/>`;
+    }
     if (lk.acc === 'glasses') {
-      return `<circle cx="80" cy="75" r="14" fill="#fff" fill-opacity=".15" stroke="${L}" stroke-width="2.6"/>
-        <circle cx="120" cy="75" r="14" fill="#fff" fill-opacity=".15" stroke="${L}" stroke-width="2.6"/>
-        <path d="M94,74 Q100,70 106,74" stroke="${L}" stroke-width="2.6" fill="none"/>`;
+      head = `<circle cx="89" cy="63" r="8.5" fill="#fff" fill-opacity=".12" stroke="${L}" stroke-width="1.6"/>
+        <circle cx="111" cy="63" r="8.5" fill="#fff" fill-opacity=".12" stroke="${L}" stroke-width="1.6"/>
+        <path d="M97.5,62 Q100,60 102.5,62" stroke="${L}" stroke-width="1.6" fill="none"/>`;
     }
     if (lk.acc === 'bow') {
-      return `<g transform="translate(136 30) rotate(18)"><path d="M0,0 L-16,-10 L-16,10 Z M0,0 L16,-10 L16,10 Z" fill="#F497B6" ${s()}/>
-        <circle cx="0" cy="0" r="5" fill="#F7B6CB" ${s()}/></g>`;
+      head = `<g transform="translate(118 28) rotate(18)"><path d="M0,0 L-10,-6 L-10,6 Z M0,0 L10,-6 L10,6 Z" fill="#F497B6" ${s(1.6)}/><circle r="3" fill="#F7B6CB" ${s(1.4)}/></g>`;
     }
-    return '';
+    return { back, front, head, neck };
   }
 
-  function neckAcc(lk) {
-    if (lk.acc !== 'headphones') return '';
-    return `<path d="M74,118 Q100,138 126,118" fill="none" stroke="${L}" stroke-width="5" stroke-linecap="round"/>
-      <rect x="64" y="108" width="16" height="20" rx="7" fill="#F497B6" ${s()}/><rect x="120" y="108" width="16" height="20" rx="7" fill="#F497B6" ${s()}/>`;
-  }
-
-  /** Trả về chuỗi SVG nhân vật */
+  /** Trả về chuỗi SVG nhân vật (viewBox 200×400) */
   function svg(lk, mood = 'happy') {
     if (!lk) return '';
     if (lk.img) return `<img src="${lk.img}" alt="" class="w-full h-full object-contain" draggable="false">`;
-    return `<svg viewBox="0 0 200 290" xmlns="http://www.w3.org/2000/svg" class="chibi">
-      <ellipse cx="100" cy="276" rx="52" ry="8" fill="#5C4B51" opacity=".14"/>
-      ${backHair(lk)}
-      ${lower(lk)}
-      ${arm(lk, 'L')}${arm(lk, 'R')}
-      ${torso(lk)}
-      ${accBack(lk)}
-      ${accFront(lk)}
-      ${hand(53, 186, lk)}${hand(147, 186, lk)}
-      <rect x="91" y="102" width="18" height="18" rx="5" fill="${lk.skin}" ${s()}/>
-      ${neckAcc(lk)}
-      <circle cx="52" cy="74" r="8.5" fill="${lk.skin}" ${s()}/><circle cx="148" cy="74" r="8.5" fill="${lk.skin}" ${s()}/>
-      <path d="M50,66 C50,30 75,20 100,20 C125,20 150,30 150,66 C150,96 128,112 100,112 C72,112 50,96 50,66 Z" fill="${lk.skin}" ${s()}/>
-      <path d="M128,98 Q146,86 149,66 Q150,92 128,104 Z" fill="#000" opacity=".05"/>
+    lk = { pose: lk.gender === 'F' ? 'hip' : 'relaxed', ...lk };
+    const R = rig(lk);
+    const acc = accessories(lk, R);
+    return `<svg viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg" class="chibi">
+      <ellipse cx="100" cy="390" rx="40" ry="6" fill="#5C4B51" opacity=".14"/>
+      <g transform="translate(100 96) scale(1.15) translate(-100 -96)">${backHair(lk)}</g>
+      ${lower(lk, R)}
+      <rect x="94" y="82" width="12" height="24" rx="5" fill="${lk.skin}" ${s()}/>
+      <path d="M94,90 Q100,96 106,90 L106,96 Q100,100 94,96 Z" fill="#000" opacity=".08"/>
+      ${torso(lk, R)}
+      ${acc.neck}
+      ${arm(lk, R, R.left)}${arm(lk, R, R.right)}
+      ${acc.front}
+      ${hand(R.left[2], lk)}${hand(R.right[2], lk)}
+      <g transform="translate(100 96) scale(1.15) translate(-100 -96)">
+      <circle cx="76.5" cy="63" r="4.5" fill="${lk.skin}" ${s()}/><circle cx="123.5" cy="63" r="4.5" fill="${lk.skin}" ${s()}/>
+      <path d="M76,58 C76,34 88,26 100,26 C112,26 124,34 124,58 C124,74 114,88 100,90 C86,88 76,74 76,58 Z" fill="${lk.skin}" ${s()}/>
+      <path d="M114,80 Q123,70 124,58 Q125,76 112,86 Z" fill="#000" opacity=".05"/>
       ${face(lk, mood)}
       ${frontHair(lk)}
-      ${accHead(lk)}
+      ${acc.head}</g>
     </svg>`;
   }
 
-  /** Chọn biểu cảm theo trạng thái nghệ sĩ */
   function moodOf(a) {
     if (!a) return 'happy';
     if (a.hospitalUntil != null) return 'sick';
     if (a.stats.stamina <= 20) return 'tired';
     return 'happy';
   }
-
   const forArtist = (a) => svg(a.look, moodOf(a));
 
   return { randomLook, gymBoyLook, staffLook, svg, forArtist, moodOf };
