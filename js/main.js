@@ -27,6 +27,7 @@ AG.Main = (() => {
   }
 
   function init() {
+    AG.Icon.watch(document.body);
     AG.Sim.start();
     const st = AG.S.load();
     if (st && st.ceo) enterGame(false);

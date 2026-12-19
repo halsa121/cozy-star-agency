@@ -53,12 +53,10 @@ AG.Artist = (() => {
     };
   }
 
-  /** Bộ 6 ứng viên ban đầu – luôn có 2 nhân vật vẽ bằng PixelLab (chàng trai gym, cô gái váy tím) */
+  /** Bộ 6 ứng viên ban đầu ngẫu nhiên */
   function candidates() {
     const list = [];
-    list.push(generate({ gender: 'M', look: AG.Avatar.gymBoyLook() }));
-    list.push(generate({ gender: 'F', look: AG.Avatar.lavenderGirlLook() }));
-    for (let i = 0; i < 4; i++) list.push(generate());
+    for (let i = 0; i < 6; i++) list.push(generate());
     return AG.U.shuffle(list);
   }
 

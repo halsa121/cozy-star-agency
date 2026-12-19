@@ -30,16 +30,21 @@ js/phone/             phone (khung điện thoại), calendar, bank, company (+ 
 ```
 Mọi module dùng chung namespace `window.AG`, giao tiếp qua `AG.bus` (tick, session, dayEnd, dayStart, changed).
 
-## Nhân vật PixelLab
-`assets/avatars/` chứa sprite pixel art tạo bằng PixelLab (64×128, nền trong suốt): `gym-boy.png` và `lavender-girl.png`.
-Mỗi lần chọn đội hình ban đầu luôn có 2 ứng viên dùng hai sprite này.
-
-## Thay avatar bằng ảnh PixelLab thật
-Avatar hiện được vẽ bằng SVG theo phong cách anime/webtoon dáng cao mảnh mai (mặt thon, mắt long lanh,
-má hồng, tóc mềm, váy xếp ly, tư thế chống hông), viền nâu ấm và viền trắng kiểu sticker.
-Ở danh sách nhỏ, avatar hiển thị dạng huy hiệu chân dung tròn.
-Để dùng ảnh PNG từ PixelLab, đặt ảnh vào `assets/avatars/` và gán `look.img = 'assets/avatars/ten-anh.png'`
-cho nghệ sĩ — `AG.Avatar.svg()` sẽ tự hiển thị ảnh thay cho SVG.
+## Đồ họa (pixel art vẽ bằng Piskel)
+Toàn bộ hình nhân vật và icon là pixel art, lưu ở dạng file Piskel trong `art/`. Mở bằng https://www.piskelapp.com
+(Create Sprite → Import → chọn file `.piskel`), sửa xong thì Export → Save `.piskel` đè lên file cũ, rồi chạy:
+```bash
+npm install
+npm run build:sprites   # art/*.piskel → js/core/sprites.js
+```
+- **Nhân vật chibi 32×44** ghép từ nhiều lớp: `chibi-base` (thân, đầu, giày, bóng), `chibi-eyes`, `chibi-mouth`,
+  `chibi-hair-back`, `chibi-hair-front`, `chibi-top`, `chibi-bottom`, `chibi-acc`. Mỗi frame là một kiểu; tên các frame
+  ghi trong mục *Description* của file (`frames: ten1,ten2,…`). Màu trong file là **màu mẫu**: game tự tô lại da, tóc,
+  mắt, áo, quần, giày, phụ kiện theo từng nghệ sĩ (bảng màu mẫu ở đầu `tools/build-sprites.js`). Muốn thêm kiểu mới:
+  thêm frame, thêm tên vào Description, rồi thêm tên đó vào `STYLE` trong `js/game/avatar.js`.
+  Nét mặt đổi theo trạng thái: vui vẻ, mệt (thể lực ≤ 20), ốm (nằm viện).
+- **Icon 16×16** trong `art/icons.piskel` thay cho mọi emoji: emoji nào xuất hiện trong giao diện sẽ tự đổi sang
+  icon tương ứng (bảng `EMO` trong `js/core/icons.js`).
 
 ## Cân bằng game (chỉnh trong `js/core/data.js`)
 - 4 buổi hoạt động/ngày (08:00, 11:00, 14:00, 17:00); mỗi buổi tập tăng tối đa +1 (có tài năng phù hợp: tối đa +2).
