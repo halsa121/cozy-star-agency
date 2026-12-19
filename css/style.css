@@ -86,13 +86,14 @@ button:disabled { cursor: not-allowed; }
 .warn-box { background: #FFE1DC; border: 2px dashed var(--red); border-radius: 14px; padding: 8px 10px; font-size: 13px; font-weight: 700; color: #B94141; }
 
 /* ---------- avatar ---------- */
+/* ảnh nhân vật 32×48: khung nên là bội số nguyên (×2, ×3, ×4) để điểm ảnh đều nhau */
 .ava { position: relative; display: grid; place-items: center; flex-shrink: 0; }
 .ava img.chibi { object-fit: contain;
   width: 100%; height: 100%;
   filter: none;
 }
-.ava-md { width: 96px; height: 120px; }
-.ava-lg { width: 128px; height: 160px; }
+.ava-md { width: 96px; height: 144px; }
+.ava-lg { width: 128px; height: 192px; }
 /* avatar nhỏ = huy hiệu chân dung tròn (cắt phần đầu & vai) */
 .ava-xxs, .ava-xs, .ava-sm { display: block; border-radius: 50%; overflow: hidden; border: 2px solid var(--ink); background: linear-gradient(160deg, #F3E9FF, #FFE6EE); }
 .ava-xxs { width: 30px; height: 30px; border-width: 1.5px; }
@@ -100,7 +101,7 @@ button:disabled { cursor: not-allowed; }
 .ava-sm { width: 50px; height: 50px; }
 .ava-xxs img.chibi, .ava-xs img.chibi, .ava-sm img.chibi { position: absolute; width: 146%; height: auto; left: 50%; top: 1%; transform: translateX(-50%); filter: none; max-width: none; }
 .ceo-ava { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ink); background: var(--butter); display: grid; place-items: center; font-size: 18px; }
-.hero-ava { width: 128px; height: 160px; margin: 0 auto; }
+.hero-ava { width: 128px; height: 192px; margin: 0 auto; }
 .hero-ava img { width: 100%; height: 100%; }
 
 .hearts { display: inline-flex; gap: 1px; font-size: 16px; line-height: 1; }
@@ -140,7 +141,7 @@ button:disabled { cursor: not-allowed; }
 .map-btn { position: absolute; top: 6px; right: 6px; }
 /* nhân vật cùng tỷ lệ điểm ảnh với nền phòng: 32px / 200px = 16% */
 .sprite { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; background: none; border: 0; width: 16%; }
-.sprite-ava { width: 100%; aspect-ratio: 32 / 40; }
+.sprite-ava { width: 100%; aspect-ratio: 32 / 48; }
 .sprite-ava svg, .sprite-ava img { width: 100%; height: 100%; object-fit: contain; }
 .name-tag { margin-top: 2px; background: #fff; border: 1.5px solid var(--ink); border-radius: 99px; padding: 1px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
 .sprite-bubble { position: absolute; top: -14px; right: -14px; background: #fff; border: 1.5px solid var(--ink); border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; font-size: 14px; z-index: 2; animation: pop 2.4s ease-in-out infinite; }
@@ -423,7 +424,7 @@ img.pix { image-rendering: pixelated; }
 
 /* NPC */
 .npc-talk { display: flex; gap: 8px; align-items: flex-start; }
-.npc-ava { width: 56px; height: 70px; flex-shrink: 0; }
+.npc-ava { width: 64px; height: 96px; flex-shrink: 0; }
 .npc-ava img { width: 100%; height: 100%; }
 .npc-name { font-size: 11px; opacity: .8; margin: 0 0 3px 6px; }
 
@@ -498,7 +499,7 @@ img.pix { image-rendering: pixelated; }
   background: linear-gradient(160deg, #FFE6EE, #E7F6EF); overflow: hidden; }
 .pho-pic.k-publicize { background: linear-gradient(160deg, #FFF3C9, #FFE0EA); }
 .pho-pic.k-teaser { background: linear-gradient(160deg, #E8E0FF, #CDE8F6); }
-.pho-pic .ava-md { width: 76px; height: 95px; }
+.pho-pic .ava-md { width: 64px; height: 96px; }
 .pho-pic span { position: absolute; top: 6px; left: 8px; font-size: 11px; font-weight: 700; background: #fff; border: 1.5px solid var(--ink); border-radius: 99px; padding: 0 8px; }
 .pho-post footer { display: flex; gap: 16px; margin-top: 8px; font-size: 13px; font-weight: 700; }
 .pho-post footer span { opacity: .7; } .pho-post footer span.on { opacity: 1; color: #D9607E; }

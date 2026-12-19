@@ -3,11 +3,14 @@
  * build-sprites.js — đọc các file Piskel trong art/ và sinh
  * js/core/sprites.js cho game (chạy: npm run build:sprites).
  *
- *  - art/chibi-*.piskel : các bộ phận nhân vật 32×40. Màu trong
+ *  - art/chibi-*.piskel : các bộ phận nhân vật 32×48. Màu trong
  *    Piskel là "màu mẫu"; mỗi màu ứng với một ô bảng màu (da, tóc,
- *    áo…) để game tô lại theo từng nghệ sĩ.
- *  - art/icons.piskel   : icon 16×16 thay emoji, giữ nguyên màu.
- *  - art/rooms.piskel   : nền 6 phòng 200×140, giữ nguyên màu.
+ *    áo…) để game tô lại theo từng nghệ sĩ. Mỗi chất liệu có 4 tông
+ *    (sáng / nền / bóng / viền) nên viền mềm theo màu chứ không đen.
+ *  - art/icons.piskel   : icon 16×16 thay emoji.
+ *  - art/rooms.piskel   : nền phòng & phố 200×140.
+ *    Hai file này giữ màu gốc, riêng nét viền màu mực được đổi thành
+ *    tông đậm của mảng màu bên cạnh (softOutline) cho mềm hơn.
  *  Tên từng frame ghi trong phần Description của file Piskel:
  *    "frames: ten1,ten2,…"  (thứ tự = thứ tự frame).
  * ========================================================== */
@@ -21,9 +24,14 @@ const OUT = path.join(ROOT, 'js', 'core', 'sprites.js');
 
 /* Màu mẫu → ký hiệu bảng màu (phải khớp với AG.Avatar) */
 const KEY = {
-  o: '#5C4B51', s: '#FFE1D2', S: '#EDC6B4', b: '#F7A0B0', h: '#5A3D33', H: '#45302A', l: '#B49A8E',
-  e: '#6B4A3A', E: '#3A2A22', w: '#FFFFFF', m: '#E06A80', M: '#B04860', t: '#FFD3E0', T: '#E9B7C6',
-  a: '#C9B6EC', p: '#A9D6F2', P: '#86B6D6', f: '#F2EDE4', F: '#CBC2B6', c: '#F7A8C0', C: '#D9879F', A: '#A895D6',
+  // da: sáng / nền / bóng / viền      tóc: l h H q        áo: u t T V        màu nhấn: i a A j
+  k: '#FFF3ED', s: '#FFE9DE', S: '#F2CAC1', Z: '#AD7C77', l: '#BF9785', h: '#8A4A32', H: '#864A41', q: '#5E342C',
+  u: '#DCBFA4', t: '#C9A27E', T: '#B48B79', V: '#705349', i: '#DB8483', a: '#C8464C', A: '#B44754', j: '#7A3238',
+  // quần/váy: r p P y      giày: g f F d      phụ kiện: n c C D
+  r: '#AF9789', p: '#6E4A3A', P: '#714A46', y: '#513430', g: '#A48B7E', f: '#5A3426', F: '#623A38', d: '#482A27',
+  n: '#93827E', c: '#3A2426', C: '#4B2E38', D: '#3A2327',
+  // mắt: E mi/đồng tử, e mống mắt, v mống mắt sáng, w trắng, W trắng bóng | miệng m M | má hồng b | nét tối o
+  E: '#2D3131', e: '#4E9A7A', v: '#8CBDA9', w: '#FFFFFF', W: '#E4DCE0', m: '#D85F6E', M: '#B67C7F', b: '#FFBCB9', o: '#4A3038',
 };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const KEYS = Object.entries(KEY).map(([k, h]) => [k, rgb(h)]);
@@ -86,6 +94,35 @@ function toRows(buf, w, h, where) {
   return { x: x0, y: y0, r: g.slice(y0, y1 + 1).map((row) => row.slice(x0, x1 + 1)) };
 }
 
+/* Viền mềm cho icon & nền phòng: mỗi điểm viền màu mực (#5C4B51) đổi thành
+ * tông đậm của mảng màu nằm cạnh nó, giống cách nhân vật được tô. */
+const INK = [0x5c, 0x4b, 0x51];
+const DEEP = [0x3a, 0x22, 0x28];
+function softOutline(src, w, h) {
+  const buf = Uint8ClampedArray.from(src);
+  const isInk = (i) => src[i + 3] > 200 && Math.abs(src[i] - INK[0]) + Math.abs(src[i + 1] - INK[1]) + Math.abs(src[i + 2] - INK[2]) < 6;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (!isInk(i)) continue;
+    const seen = new Map();
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const X = x + dx, Y = y + dy;
+      if ((!dx && !dy) || X < 0 || Y < 0 || X >= w || Y >= h) continue;
+      const j = (Y * w + X) * 4;
+      if (src[j + 3] < 200 || isInk(j)) continue;
+      const k = (src[j] << 16) | (src[j + 1] << 8) | src[j + 2];
+      seen.set(k, (seen.get(k) || 0) + (dx && dy ? 1 : 2));
+    }
+    let best = null, n = 0;
+    for (const [k, c] of seen) if (c > n) { n = c; best = k; }
+    const base = best == null ? [0x8a, 0x6e, 0x76] : [best >> 16, (best >> 8) & 255, best & 255];
+    const lum = (0.3 * base[0] + 0.59 * base[1] + 0.11 * base[2]) / 255;
+    const t = best == null ? 0.3 : lum > 0.55 ? 0.62 : 0.55;
+    for (let c = 0; c < 3; c++) buf[i + c] = Math.round(base[c] * (1 - t) + DEEP[c] * t);
+  }
+  return buf;
+}
+
 function toDataURL(buf, w, h) {
   const png = new PNG({ width: w, height: h });
   png.data = Buffer.from(buf);
@@ -101,7 +138,7 @@ for (const f of fs.readdirSync(ART).filter((n) => n.endsWith('.piskel')).sort())
   console.log(`- ${f}: ${p.frames.length} frame (${p.w}×${p.h})`);
   if (!base.startsWith('chibi-')) {
     images[base] = {};
-    p.names.forEach((n, i) => { images[base][n] = toDataURL(p.frames[i], p.w, p.h); });
+    p.names.forEach((n, i) => { images[base][n] = toDataURL(softOutline(p.frames[i], p.w, p.h), p.w, p.h); });
   } else {
     size = [p.w, p.h];
     const part = base.slice(6).replace(/-([a-z])/g, (_, c) => c.toUpperCase()); // hair-front → hairFront
