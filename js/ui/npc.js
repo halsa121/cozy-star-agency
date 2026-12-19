@@ -36,7 +36,7 @@ AG.NPC = (() => {
           ${row('Cát-xê', `<span class="pos">${money(ev.pay)}</span>`)}
           ${row('Thời gian', `${j.days} ngày (${fmtDate(start)} → ${fmtDate(end)})`)}
           ${row('Danh tiếng', `+${j.repGain} (hiện tại ${a.rep})`)}
-          ${row('Fan', `+~${j.fanGain.toLocaleString('vi-VN')} (hiện có ${a.fans.toLocaleString('vi-VN')})`)}
+          ${row('Fan', `khoảng +${j.fanGain.toLocaleString('vi-VN')} (hiện có ${a.fans.toLocaleString('vi-VN')})`)}
           ${row('Công ty hưởng', `${a.contract ? a.contract.share : 70}% cát-xê`)}
         </div>
         ${AG.Sched.busy(a.id, start, end) ? `<div class="warn-box mt-2">⚠️ Trùng lịch: ${esc(AG.Sched.busy(a.id, start, end))}. Không thể nhận.</div>` : ''}
