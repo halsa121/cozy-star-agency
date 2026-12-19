@@ -54,7 +54,14 @@ AG.Avatar = (() => {
   /* Chàng trai mẫu: undercut đen, áo phông trắng, quần thể thao navy, túi gym đỏ, bình lắc. */
   function gymBoyLook() {
     return { gender: 'M', skin: '#FCDCC6', hair: '#2B2023', hairStyle: 'undercut', eye: '#4A2C22', top: 'tee', shirt: '#FFFFFF',
-      bottom: 'pants', pants: '#2E3A5C', stripe: true, shoes: '#FFFFFF', pose: 'relaxed', acc: 'gymshaker' };
+      bottom: 'pants', pants: '#2E3A5C', stripe: true, shoes: '#FFFFFF', pose: 'relaxed', acc: 'gymshaker',
+      img: 'assets/avatars/gym-boy.png' }; // sprite PixelLab
+  }
+
+  /* Cô gái tóc dài, áo trễ vai trắng, váy xếp ly tím lavender (sprite PixelLab). */
+  function lavenderGirlLook() {
+    return { gender: 'F', skin: '#FCDCC6', hair: '#5B3A29', hairStyle: 'long', fringe: 'swept', eye: '#4A2C22', top: 'offshoulder', shirt: '#FFFFFF',
+      bottom: 'skirt', skirt: '#C9B6EC', shoes: '#FFFFFF', pose: 'hip', acc: 'none', img: 'assets/avatars/lavender-girl.png' };
   }
 
   function staffLook() {
@@ -247,7 +254,7 @@ AG.Avatar = (() => {
   /** Trả về chuỗi SVG nhân vật (viewBox 200×400) */
   function svg(lk, mood = 'happy') {
     if (!lk) return '';
-    if (lk.img) return `<img src="${lk.img}" alt="" class="w-full h-full object-contain" draggable="false">`;
+    if (lk.img) return `<img src="${lk.img}" alt="" class="chibi pix" draggable="false">`;
     lk = { pose: lk.gender === 'F' ? 'hip' : 'relaxed', ...lk };
     const R = rig(lk);
     const acc = accessories(lk, R);
@@ -280,5 +287,5 @@ AG.Avatar = (() => {
   }
   const forArtist = (a) => svg(a.look, moodOf(a));
 
-  return { randomLook, gymBoyLook, staffLook, svg, forArtist, moodOf };
+  return { randomLook, gymBoyLook, lavenderGirlLook, staffLook, svg, forArtist, moodOf };
 })();

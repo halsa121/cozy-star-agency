@@ -30,6 +30,10 @@ js/phone/             phone (khung điện thoại), calendar, bank, company (+ 
 ```
 Mọi module dùng chung namespace `window.AG`, giao tiếp qua `AG.bus` (tick, session, dayEnd, dayStart, changed).
 
+## Nhân vật PixelLab
+`assets/avatars/` chứa sprite pixel art tạo bằng PixelLab (64×128, nền trong suốt): `gym-boy.png` và `lavender-girl.png`.
+Mỗi lần chọn đội hình ban đầu luôn có 2 ứng viên dùng hai sprite này.
+
 ## Thay avatar bằng ảnh PixelLab thật
 Avatar hiện được vẽ bằng SVG theo phong cách anime/webtoon dáng cao mảnh mai (mặt thon, mắt long lanh,
 má hồng, tóc mềm, váy xếp ly, tư thế chống hông), viền nâu ấm và viền trắng kiểu sticker.
